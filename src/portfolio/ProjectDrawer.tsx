@@ -106,10 +106,10 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
             ? Math.floor(index / 3)
             : Math.floor((stackPosition - 1) / 3);
           const y = isActive
-            ? 35
+            ? 25
             : activeIndex === null
               ? 190 + stackRow * 48
-              : 360 + stackRow * 38;
+              : 350 + stackRow * 45;
           const z = isActive ? 80 : 10 + stackPosition;
           const tabColumn = index % 3;
           const opensInNewTab = project.href.startsWith('http') || project.newTab;
@@ -134,7 +134,6 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
                 onClick={() => isActive ? closeProject() : selectProject(index)}
                 type="button"
               >
-                <span className="drawer-tab-number">{String(index + 1).padStart(2, '0')}</span>
                 <span>{project.title}</span>
               </button>
 
@@ -172,7 +171,12 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
       </div>
 
       <div className="drawer-face" aria-hidden="true">
-        <span className="drawer-label">{String(projects.length).padStart(2, '0')} projects</span>
+        <div className="drawer-hardware">
+          <i className="drawer-bolt drawer-bolt--left" />
+          <span className="drawer-label">{String(projects.length).padStart(2, '0')} projects</span>
+          <i className="drawer-bolt drawer-bolt--right" />
+          <b className="drawer-pull" />
+        </div>
       </div>
     </div>
   );

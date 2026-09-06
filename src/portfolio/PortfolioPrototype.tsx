@@ -20,7 +20,7 @@ export default function PortfolioPrototype() {
         <section className="minimal-work" id="work" aria-labelledby="work-heading">
           <div className="minimal-section-title">
             <h2 id="work-heading">Selected work</h2>
-            <span>Choose a file · Arrow keys to browse · Esc to close</span>
+            <span className="visually-hidden">Choose a file · Arrow keys to browse · Esc to close</span>
           </div>
           <ProjectDrawer projects={projects} />
         </section>
