@@ -1,57 +1,55 @@
-# Product Design QA — Index Cabinet corrective pass
+# Product Design QA — Index Cabinet rebuild
 
 ## Source visual truth
 
 - Selected direction B: `/Users/claude/.openclaw/agents/main/agent/codex-home/generated_images/01a072ed-873d-7152-bd4f-affa580bb7bf/exec-e29390fe-00d0-4d77-a54d-ffe8c1a203e9.png`
-- Original: 1487 × 1058 px. Normalized comparison: `/tmp/drawer-polish-qa/source-normalized.png`, 1440 × 1024 px.
+- Original: 1487 × 1058 px.
+- Normalized desktop comparison: `/tmp/drawer-polish-qa/source-normalized.png`, 1440 × 1024 px.
 
-## Final implementation evidence
+## Implementation evidence
 
-- Desktop: `/tmp/drawer-polish-qa/desktop-final.png`, 1440 × 1024 CSS viewport, device scale factor 1.
-- Mobile: `/tmp/drawer-polish-qa/mobile-final.png`, 390 × 844 CSS viewport, device scale factor 1.
-- Encoded-video orientation proof: `/tmp/index-cabinet-demo-v2-proof.jpg`, extracted from the MP4 at 3 seconds.
-- Video: `/tmp/index-cabinet-demo-v2.mp4`, 30.0 seconds, 1440 × 900, H.264.
+- Desktop open: `/tmp/drawer-polish-qa/desktop-final.png`, 1440 × 1024 CSS viewport, device scale factor 1.
+- Desktop closed: `/tmp/drawer-polish-qa/desktop-closed.png`, 1440 × 1024 CSS viewport, device scale factor 1.
+- Mobile open: `/tmp/drawer-polish-qa/mobile-final.png`, 390 × 844 CSS viewport, device scale factor 1.
 
-## Corrective comparison
+## Rebuild rationale
 
-The earlier QA result was invalidated by direct user feedback: the delivered MP4 was vertically inverted, and the first implementation interpreted the composition too loosely. This pass treats that as a failed gate, not a cosmetic follow-up.
+The two previous QA passes were invalidated by direct user feedback. The first was vertically inverted and visually schematic. The second matched bounding boxes but still read as a web grid placed behind a photographed drawer front.
 
-Reference and implementation were reopened side by side at 1440 × 1024. The corrected implementation now matches the reference geometry:
+This rebuild uses the complete cabinet as one coherent visual system rather than constructing its visible materials with CSS. The open and closed states each include the full physical object: raised record, irregular folder edges, side rails, recessed cavity, front depth, hardware, shadows, paper texture, and shared lighting. Source-matched transparent raster assets provide those non-interface visuals. Live HTML remains responsible for every project label, record field, link, focus state, and interaction.
 
-- content column: 960 px;
-- cabinet outer width: 754 px;
-- active file body: approximately 622 × 285 px;
-- active file top: approximately 185 px in the viewport;
-- cabinet front: 154 px tall, beginning around 665 px;
-- About rule begins around 847 px;
-- project files resolve into four compact, fully readable rows.
+## Direct comparison
 
-The material treatment was rebuilt after the geometry match: tapered cabinet sides, recessed cavity, warm layered paper, edge highlights, subtle paper grain, dark textured face, raised metal label frame, fasteners, pull, and cast shadow. The selected file now uses the reference's short left tab, uppercase editorial title, paired rules, compact description, and restrained orange state accent.
+Reference B and the open implementation were inspected together at 1440 × 1024. The implementation follows the reference's object geometry and hierarchy:
 
-The cabinet front is a project-local raster asset derived from the selected reference through the built-in image-generation workflow: `src/portfolio/assets/index-cabinet-front-v2.png`. Live HTML supplies the label text and every interactive folder; the raster is limited to the physical material and hardware that should not be approximated with interface primitives.
+- one raised record with the same short tab silhouette and orange edge;
+- four compact rows of staggered physical folders;
+- coherent occlusion between record, folders, rails, and cabinet face;
+- matching cabinet width, front depth, centered metal label frame, and cast shadow;
+- restrained cream, ink, and orange palette;
+- header, section rule, cabinet, About block, and footer aligned to the same overall composition.
 
-The implementation preserves the site's real eleven-project corpus, live links, and dynamic selection states rather than baking the reference text into an image.
+Differences in tab labels, metadata, description length, and project title are intentional: the implementation uses the site's real eleven-project corpus rather than baking the mock's sample text into an image.
 
 ## Findings and verification
 
 - P0: none.
 - P1: none.
-- P2: none after the corrective rebuild.
-- P3: the browser-rendered material remains intentionally cleaner than the generated mock's photographic surface noise.
-- Desktop production render: no horizontal overflow; zero captured Chrome console errors.
-- Mobile at 390 px: all eleven tabs remain available; no horizontal overflow.
-- Interaction: pointer selection, hover, Arrow/Home/End browsing, Escape close, reopen, and hash deep links verified.
-- Accessibility: semantic buttons and links, `aria-expanded`, `aria-controls`, closed links removed from tab order, keyboard focus follows selection, reduced-motion path retained.
+- P2: none after the complete-object rebuild.
+- Open state, closed state, and state transition inspected independently.
+- Closed-state live project count corrected to remain centered inside the metal label slot.
+- Desktop: no horizontal overflow; zero captured Chrome console errors.
+- Mobile at 390 px: no horizontal overflow; all eleven project controls remain available.
+- Interaction: pointer selection, hover, Arrow/Home/End browsing, Escape close, reopen, and hash deep links retained.
+- Accessibility: semantic buttons and links, `aria-expanded`, `aria-controls`, keyboard focus management, and reduced-motion behavior retained.
 - Automated tests: 11/11 passing.
 - Production build: passing.
-- Recording: captured from the production build through real Chrome input events. A frame extracted from the encoded MP4 confirms the delivered file is upright.
 
 ## Comparison history
 
 1. Initial prototype proved the interaction but was visually schematic.
-2. First Index Cabinet pass was incorrectly marked passed: folder density and overall placement improved, but the cabinet remained flat and the video encoder inverted every frame.
-3. Corrective pass re-measured the selected mock, rebuilt proportions and record hierarchy, and removed the encoder's vertical transform.
-4. Asset correction replaced approximate cabinet-front primitives with a source-matched raster material treatment while preserving live folder controls and label content.
-5. Final desktop/mobile comparison and encoded-file extraction found no remaining P0/P1/P2 issues.
+2. First Index Cabinet pass was incorrectly marked passed and produced an inverted recording.
+3. Second pass improved geometry but remained a hybrid of a flat web stack and a cabinet-front photograph.
+4. Current rebuild replaces the entire visible object with source-matched open and closed visual states while retaining live content and controls.
 
 final result: passed
