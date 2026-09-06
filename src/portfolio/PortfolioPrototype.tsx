@@ -1,4 +1,7 @@
 import React from 'react';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import projects from './projects.json';
 import ProjectDrawer from './ProjectDrawer';
 import './portfolio.css';

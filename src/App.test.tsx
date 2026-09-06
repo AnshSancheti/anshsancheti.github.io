@@ -12,7 +12,7 @@ test('renders the portfolio homepage', () => {
   expect(
     screen.getByRole('heading', { name: 'Selected work' })
   ).toBeInTheDocument();
-  expect(screen.getByText('11 files')).toBeInTheDocument();
+  expect(screen.getByText('11 projects')).toBeInTheDocument();
   expect(screen.queryByText('Artificial Taste')).not.toBeInTheDocument();
   expect(
     within(screen.getByRole('navigation')).queryByRole('link', { name: 'Email' })
@@ -22,20 +22,20 @@ test('renders the portfolio homepage', () => {
   ).not.toBeInTheDocument();
   expect(screen.getAllByRole('button', { name: /.+/ })).toHaveLength(11);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Rendezvous' }));
+  fireEvent.click(screen.getByRole('button', { name: /Rendezvous/ }));
   expect(screen.getByText('Two agents. One city.')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /View project.*Rendezvous/ }))
     .toHaveAttribute('href', 'https://claude-explores-earth.fly.dev/');
 
-  fireEvent.click(screen.getByRole('button', { name: 'Endless Autumn' }));
+  fireEvent.click(screen.getByRole('button', { name: /Endless Autumn/ }));
   expect(screen.getByRole('link', { name: /View project.*Endless Autumn/ }))
     .toHaveAttribute('href', '/endless-autumn/');
 
-  fireEvent.click(screen.getByRole('button', { name: 'Open Door Policy' }));
+  fireEvent.click(screen.getByRole('button', { name: /Open Door Policy/ }));
   expect(screen.getByRole('link', { name: /View project.*Open Door Policy/ }))
     .toHaveAttribute('href', '/door/');
 
-  fireEvent.click(screen.getByRole('button', { name: 'Poll Position' }));
+  fireEvent.click(screen.getByRole('button', { name: /Poll Position/ }));
   expect(screen.getByRole('link', { name: /View project.*Poll Position/ }))
     .toHaveAttribute('href', '/us-voter-turnout/');
 });
@@ -67,7 +67,7 @@ test('opens a project file from a shared hash URL', () => {
 
   expect(screen.getByTestId('project-drawer')).toHaveAttribute('data-open', 'true');
   expect(screen.getByText('652,168 living trees')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Endless Autumn' })).toHaveAttribute(
+  expect(screen.getByRole('button', { name: /Endless Autumn/ })).toHaveAttribute(
     'aria-expanded',
     'true'
   );

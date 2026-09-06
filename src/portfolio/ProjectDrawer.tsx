@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 type Project = {
   title: string;
@@ -20,6 +20,7 @@ const slugify = (title: string) => title
   .replace(/(^-|-$)/g, '');
 
 export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
+  const drawerRef = useRef<HTMLDivElement>(null);
   const slugs = useMemo(() => projects.map((project) => slugify(project.title)), [projects]);
   const initialIndex = slugs.indexOf(window.location.hash.slice(1));
   const [activeIndex, setActiveIndex] = useState<number | null>(
@@ -51,6 +52,9 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
       ? direction > 0 ? 0 : projects.length - 1
       : (activeIndex + direction + projects.length) % projects.length;
     selectProject(nextIndex);
+    drawerRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-project="${slugs[nextIndex]}"] .drawer-tab`)
+      ?.focus();
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -65,10 +69,16 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
     if (event.key === 'Home') {
       event.preventDefault();
       selectProject(0);
+      drawerRef.current
+        ?.querySelector<HTMLButtonElement>(`[data-project="${slugs[0]}"] .drawer-tab`)
+        ?.focus();
     }
     if (event.key === 'End') {
       event.preventDefault();
       selectProject(projects.length - 1);
+      drawerRef.current
+        ?.querySelector<HTMLButtonElement>(`[data-project="${slugs[projects.length - 1]}"] .drawer-tab`)
+        ?.focus();
     }
     if (event.key === 'Escape' && activeIndex !== null) {
       event.preventDefault();
@@ -82,6 +92,7 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
       data-open={activeIndex !== null}
       data-testid="project-drawer"
       onKeyDown={handleKeyDown}
+      ref={drawerRef}
     >
       <div className="drawer-files" aria-label="Project files">
         {projects.map((project, index) => {
@@ -91,18 +102,22 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
             : index === activeIndex
               ? 0
               : 1 + ((index - activeIndex + projects.length) % projects.length);
+          const stackRow = activeIndex === null
+            ? Math.floor(index / 3)
+            : Math.floor((stackPosition - 1) / 3);
           const y = isActive
-            ? 54
+            ? 35
             : activeIndex === null
-              ? 150 + index * 35
-              : 388 + (stackPosition - 1) * 25;
+              ? 190 + stackRow * 48
+              : 360 + stackRow * 38;
           const z = isActive ? 80 : 10 + stackPosition;
-          const tabOffset = 3 + ((index * 13) % 43);
+          const tabColumn = index % 3;
           const opensInNewTab = project.href.startsWith('http') || project.newTab;
           const style = {
             '--drawer-y': `${y}px`,
             '--drawer-z': z,
-            '--tab-left': `${tabOffset}%`,
+            '--tab-column': tabColumn,
+            '--stack-position': stackPosition,
           } as React.CSSProperties;
 
           return (
@@ -119,6 +134,7 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
                 onClick={() => isActive ? closeProject() : selectProject(index)}
                 type="button"
               >
+                <span className="drawer-tab-number">{String(index + 1).padStart(2, '0')}</span>
                 <span>{project.title}</span>
               </button>
 
@@ -133,7 +149,6 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
                 </div>
 
                 <div className="drawer-record-copy">
-                  <p className="drawer-project-fact">{project.fact}</p>
                   <h3>{project.title}</h3>
                   <p>{project.description}</p>
                 </div>
@@ -148,9 +163,7 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
                     View project <span aria-hidden="true">↗</span>
                     <span className="visually-hidden">: {project.title}</span>
                   </a>
-                  <button onClick={closeProject} tabIndex={isActive ? 0 : -1} type="button">
-                    Close <span aria-hidden="true">×</span>
-                  </button>
+                  <span className="drawer-record-fact">{project.fact}</span>
                 </div>
               </div>
             </article>
@@ -159,8 +172,7 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
       </div>
 
       <div className="drawer-face" aria-hidden="true">
-        <span>Selected work</span>
-        <span>{String(projects.length).padStart(2, '0')} files</span>
+        <span className="drawer-label">{String(projects.length).padStart(2, '0')} projects</span>
       </div>
     </div>
   );
