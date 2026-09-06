@@ -1,5 +1,6 @@
 import React from 'react';
 import projects from './projects.json';
+import ProjectDrawer from './ProjectDrawer';
 import './portfolio.css';
 
 export default function PortfolioPrototype() {
@@ -16,45 +17,15 @@ export default function PortfolioPrototype() {
         <section className="minimal-work" id="work" aria-labelledby="work-heading">
           <div className="minimal-section-title">
             <h2 id="work-heading">Selected work</h2>
+            <span>Choose a file · Arrow keys to browse · Esc to close</span>
           </div>
-
-          <div className="minimal-projects">
-            {projects.map((project) => {
-              const opensInNewTab = project.href.startsWith('http') || project.newTab;
-
-              return (
-                <a
-                  className="minimal-project"
-                  href={project.href}
-                  target={opensInNewTab ? '_blank' : undefined}
-                  rel={opensInNewTab ? 'noreferrer' : undefined}
-                  key={project.title}
-                >
-                  <span className="minimal-project-copy">
-                    <strong>{project.title}</strong>
-                    <span>{project.description}</span>
-                  </span>
-                  <span className="minimal-arrow minimal-arrow--external" aria-hidden="true" />
-                </a>
-              );
-            })}
-          </div>
+          <ProjectDrawer projects={projects} />
         </section>
 
         <section className="minimal-secondary">
           <div className="minimal-column minimal-column-about" id="about">
             <h2>About</h2>
             <p>Mostly the consequences of one thing leading to another. Based in NYC.</p>
-          </div>
-
-          <div className="minimal-column">
-            <h2>Artifacts</h2>
-            <div className="minimal-links">
-              <a href="https://claude-explores-earth.fly.dev/" target="_blank" rel="noreferrer">Rendezvous <span className="minimal-arrow minimal-arrow--external" aria-hidden="true" /></a>
-              <a href="/door/">Open Door Policy <span className="minimal-arrow" aria-hidden="true" /></a>
-              <a href="/endless-autumn/">Endless Autumn <span className="minimal-arrow" aria-hidden="true" /></a>
-              <a href="/us-voter-turnout/">Poll Position <span className="minimal-arrow" aria-hidden="true" /></a>
-            </div>
           </div>
         </section>
 

@@ -12,9 +12,7 @@ test('renders the portfolio homepage', () => {
   expect(
     screen.getByRole('heading', { name: 'Selected work' })
   ).toBeInTheDocument();
-  expect(
-    screen.getByRole('link', { name: 'Rendezvous' })
-  ).toHaveAttribute('href', 'https://claude-explores-earth.fly.dev/');
+  expect(screen.getByText('11 files')).toBeInTheDocument();
   expect(screen.queryByText('Artificial Taste')).not.toBeInTheDocument();
   expect(
     within(screen.getByRole('navigation')).queryByRole('link', { name: 'Email' })
@@ -22,34 +20,56 @@ test('renders the portfolio homepage', () => {
   expect(
     screen.queryByText('Some projects take a few seconds to wake up.')
   ).not.toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /Outbid/ })).toHaveTextContent(
-    'Guess which painting sold for more. Learned nothing about art and too much about money.'
-  );
+  expect(screen.getAllByRole('button', { name: /.+/ })).toHaveLength(11);
 
-  expect(screen.getByRole('link', { name: /Reddit Atlas/ })).toHaveAttribute(
-    'target',
-    '_blank'
-  );
-  expect(screen.getByRole('link', { name: /New New York/ })).toHaveTextContent(
-    'Weekly updating map of new and closing restaurants in NYC'
-  );
-  const dongsGallery = screen.getByRole('link', { name: /DONGs Gallery/ });
-  expect(dongsGallery).toHaveAttribute('target', '_blank');
-  expect(dongsGallery).toHaveAttribute('rel', 'noreferrer');
-  expect(dongsGallery.querySelector('.minimal-arrow')).toHaveClass(
-    'minimal-arrow--external'
-  );
-  expect(screen.getByRole('link', { name: 'Endless Autumn' })).toHaveAttribute(
-    'href',
-    '/endless-autumn/'
-  );
-  expect(screen.getByRole('link', { name: 'Open Door Policy' })).toHaveAttribute(
-    'href',
-    '/door/'
-  );
-  expect(screen.getByRole('link', { name: 'Poll Position' })).toHaveAttribute(
-    'href',
-    '/us-voter-turnout/'
+  fireEvent.click(screen.getByRole('button', { name: 'Rendezvous' }));
+  expect(screen.getByText('Two agents. One city.')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /View project.*Rendezvous/ }))
+    .toHaveAttribute('href', 'https://claude-explores-earth.fly.dev/');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Endless Autumn' }));
+  expect(screen.getByRole('link', { name: /View project.*Endless Autumn/ }))
+    .toHaveAttribute('href', '/endless-autumn/');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Open Door Policy' }));
+  expect(screen.getByRole('link', { name: /View project.*Open Door Policy/ }))
+    .toHaveAttribute('href', '/door/');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Poll Position' }));
+  expect(screen.getByRole('link', { name: /View project.*Poll Position/ }))
+    .toHaveAttribute('href', '/us-voter-turnout/');
+});
+
+test('browses and closes project files from the keyboard', () => {
+  render(<App />);
+  const drawer = screen.getByTestId('project-drawer');
+
+  fireEvent.keyDown(drawer, { key: 'ArrowDown' });
+  expect(drawer).toHaveAttribute('data-open', 'true');
+  expect(window.location.hash).toBe('#reddit-atlas');
+  expect(screen.getByText('24.88B traces')).toBeInTheDocument();
+
+  fireEvent.keyDown(drawer, { key: 'ArrowRight' });
+  expect(window.location.hash).toBe('#new-new-york');
+  expect(screen.getByText('Updates weekly')).toBeInTheDocument();
+
+  fireEvent.keyDown(drawer, { key: 'End' });
+  expect(window.location.hash).toBe('#poll-position');
+
+  fireEvent.keyDown(drawer, { key: 'Escape' });
+  expect(drawer).toHaveAttribute('data-open', 'false');
+  expect(window.location.hash).toBe('');
+});
+
+test('opens a project file from a shared hash URL', () => {
+  window.history.pushState({}, '', '/#endless-autumn');
+  render(<App />);
+
+  expect(screen.getByTestId('project-drawer')).toHaveAttribute('data-open', 'true');
+  expect(screen.getByText('652,168 living trees')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Endless Autumn' })).toHaveAttribute(
+    'aria-expanded',
+    'true'
   );
 });
 
