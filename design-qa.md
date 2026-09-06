@@ -28,6 +28,8 @@ Reference and implementation were reopened side by side at 1440 × 1024. The cor
 
 The material treatment was rebuilt after the geometry match: tapered cabinet sides, recessed cavity, warm layered paper, edge highlights, subtle paper grain, dark textured face, raised metal label frame, fasteners, pull, and cast shadow. The selected file now uses the reference's short left tab, uppercase editorial title, paired rules, compact description, and restrained orange state accent.
 
+The cabinet front is a project-local raster asset derived from the selected reference through the built-in image-generation workflow: `src/portfolio/assets/index-cabinet-front-v2.png`. Live HTML supplies the label text and every interactive folder; the raster is limited to the physical material and hardware that should not be approximated with interface primitives.
+
 The implementation preserves the site's real eleven-project corpus, live links, and dynamic selection states rather than baking the reference text into an image.
 
 ## Findings and verification
@@ -48,7 +50,8 @@ The implementation preserves the site's real eleven-project corpus, live links, 
 
 1. Initial prototype proved the interaction but was visually schematic.
 2. First Index Cabinet pass was incorrectly marked passed: folder density and overall placement improved, but the cabinet remained flat and the video encoder inverted every frame.
-3. Corrective pass re-measured the selected mock, rebuilt proportions and materials, changed the record hierarchy to match the reference, and removed the encoder's vertical transform.
-4. Final desktop/mobile comparison and encoded-file extraction found no remaining P0/P1/P2 issues.
+3. Corrective pass re-measured the selected mock, rebuilt proportions and record hierarchy, and removed the encoder's vertical transform.
+4. Asset correction replaced approximate cabinet-front primitives with a source-matched raster material treatment while preserving live folder controls and label content.
+5. Final desktop/mobile comparison and encoded-file extraction found no remaining P0/P1/P2 issues.
 
 final result: passed
