@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import cabinetClosed from './assets/index-cabinet-closed-transparent.png';
 import cabinetEmpty from './assets/index-cabinet-empty-v6.png';
 import cabinetForeground from './assets/index-cabinet-foreground-v6.png';
 import recordLeft from './assets/index-cabinet-record-v5.png';
@@ -24,10 +25,11 @@ const RETURN_DURATION = 500;
 const RETRIEVE_DURATION = 720;
 const PASS_STACK_DURATION = 350;
 const ENTER_SLOT_DURATION = 350;
-const STACK_BASE = 68;
-const STACK_STEP = 3.9;
-const MOBILE_STACK_BASE = 51;
-const MOBILE_STACK_STEP = 4.9;
+// Eleven real files, visually grouped into the four calm depth bands of the
+// reference cabinet. Files within a band remain independent layers; removing
+// one advances the following files into its exact slot.
+const STACK_SLOTS = [66, 66.9, 67.8, 78.5, 79.4, 80.3, 88.5, 89.4, 90.3, 97, 97.9];
+const MOBILE_STACK_SLOTS = [51, 52.4, 53.8, 65, 66.4, 67.8, 79, 80.4, 81.8, 93, 94.4];
 
 const slugify = (title: string) => title
   .toLowerCase()
@@ -35,6 +37,13 @@ const slugify = (title: string) => title
   .replace(/(^-|-$)/g, '');
 
 const recordAssets = [recordLeft, recordCenter, recordRight];
+
+const CLOSED_TAB_SLOTS = [
+  [9.5, 36.5, 25.5], [35.2, 36.5, 29.6], [65.1, 36.5, 25.3],
+  [9.0, 45.0, 25.8], [35.0, 45.0, 29.8], [65.0, 45.0, 26.0],
+  [8.1, 53.5, 27.0], [35.1, 53.5, 29.7], [65.0, 53.5, 27.0],
+  [7.5, 62.2, 35.0], [42.7, 62.2, 31.5],
+];
 
 export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -53,7 +62,7 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
     initialIndex >= 0 ? initialIndex : null,
   );
   const [phase, setPhase] = useState<DrawerPhase>(initialIndex >= 0 ? 'open' : 'closed');
-  const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
 
   const clearTimers = () => {
     if (returnTimerRef.current !== null) window.clearTimeout(returnTimerRef.current);
@@ -248,15 +257,48 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
     >
       <img alt="" aria-hidden="true" className="drawer-cabinet drawer-cabinet--empty" src={cabinetEmpty} />
 
-      <div className="drawer-file-stack">
+      <img alt="" aria-hidden="true" className="drawer-cabinet drawer-cabinet--closed" src={cabinetClosed} />
+
+      <div
+        aria-hidden={phase !== 'closed'}
+        aria-label="Project files"
+        className="drawer-closed-tabs"
+      >
+        {projects.map((project, index) => {
+          const [left, top, width] = CLOSED_TAB_SLOTS[index];
+          const style = {
+            '--closed-tab-left': `${left}%`,
+            '--closed-tab-top': `${top}%`,
+            '--closed-tab-width': `${width}%`,
+          } as React.CSSProperties;
+
+          return (
+            <button
+              aria-label={project.title}
+              className="drawer-closed-tab"
+              data-project={slugs[index]}
+              key={project.title}
+              onClick={() => selectProject(index)}
+              style={style}
+              tabIndex={phase === 'closed' ? 0 : -1}
+              type="button"
+            >
+              {project.title}
+            </button>
+          );
+        })}
+      </div>
+
+      <div aria-hidden={phase === 'closed'} className="drawer-file-stack">
         {projects.map((project, index) => {
           const isActive = activeIndex === index;
           const isReturning = returningIndex === index;
           const isPending = pendingIndex === index;
           const isTucked = tuckedIndex === index;
           const stackIndex = stackGapIndex !== null && index > stackGapIndex ? index - 1 : index;
-          const stackTransform = STACK_BASE + stackIndex * STACK_STEP;
-          const mobileStackTransform = MOBILE_STACK_BASE + stackIndex * MOBILE_STACK_STEP;
+          const stackTransform = STACK_SLOTS[stackIndex] ?? STACK_SLOTS[STACK_SLOTS.length - 1];
+          const mobileStackTransform = MOBILE_STACK_SLOTS[stackIndex]
+            ?? MOBILE_STACK_SLOTS[MOBILE_STACK_SLOTS.length - 1];
           const opensInNewTab = project.href.startsWith('http') || project.newTab;
           const tabPosition = index % 3 === 0 ? 'left' : index % 3 === 1 ? 'center' : 'right';
           const style = {
@@ -281,9 +323,9 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
                 className={`drawer-file-tab drawer-file-tab--${tabPosition}`}
                 data-project={slugs[index]}
                 onClick={() => selectProject(index)}
+                tabIndex={phase === 'closed' ? -1 : 0}
                 type="button"
               >
-                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <span aria-hidden="true">{project.title}</span>
               </button>
 
@@ -297,13 +339,12 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
                 >
                   <div className="drawer-file-meta">
                     <span>File {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
-                    <span>{project.year ?? 'ongoing'}</span>
+                    <span>{project.tags.replace(/,\s*/g, ' · ')} · {project.year ?? 'ongoing'}</span>
                   </div>
 
                   <div className="drawer-file-copy">
                     <h3 id={`drawer-record-title-${slugs[index]}`}>{project.title}</h3>
                     {project.description && <p>{project.description}</p>}
-                    <span>{project.tags.replace(/,\s*/g, ' · ')}</span>
                   </div>
 
                   <a
@@ -313,7 +354,7 @@ export default function ProjectDrawer({ projects }: ProjectDrawerProps) {
                     tabIndex={phase === 'open' && isActive ? 0 : -1}
                     target={opensInNewTab ? '_blank' : undefined}
                   >
-                    Visit <span aria-hidden="true">↗</span>
+                    View project <span aria-hidden="true">↗</span>
                     <span className="visually-hidden"> {project.title}</span>
                   </a>
                 </div>

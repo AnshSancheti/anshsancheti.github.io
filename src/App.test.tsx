@@ -26,22 +26,22 @@ test('renders the portfolio homepage', () => {
   fireEvent.click(screen.getByRole('button', { name: /Rendezvous/ }));
   act(() => jest.advanceTimersByTime(720));
   expect(screen.getByText('Two agents navigate New York through Street View, communicating only in drawings.')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /Visit.*Rendezvous/ }))
+  expect(screen.getByRole('link', { name: /View project.*Rendezvous/ }))
     .toHaveAttribute('href', 'https://claude-explores-earth.fly.dev/');
 
   fireEvent.click(screen.getByRole('button', { name: /Endless Autumn/ }));
   act(() => jest.advanceTimersByTime(1220));
-  expect(screen.getByRole('link', { name: /Visit.*Endless Autumn/ }))
+  expect(screen.getByRole('link', { name: /View project.*Endless Autumn/ }))
     .toHaveAttribute('href', '/endless-autumn/');
 
   fireEvent.click(screen.getByRole('button', { name: /Open Door Policy/ }));
   act(() => jest.advanceTimersByTime(1220));
-  expect(screen.getByRole('link', { name: /Visit.*Open Door Policy/ }))
+  expect(screen.getByRole('link', { name: /View project.*Open Door Policy/ }))
     .toHaveAttribute('href', '/door/');
 
   fireEvent.click(screen.getByRole('button', { name: /Poll Position/ }));
   act(() => jest.advanceTimersByTime(1220));
-  expect(screen.getByRole('link', { name: /Visit.*Poll Position/ }))
+  expect(screen.getByRole('link', { name: /View project.*Poll Position/ }))
     .toHaveAttribute('href', '/us-voter-turnout/');
   jest.useRealTimers();
 });

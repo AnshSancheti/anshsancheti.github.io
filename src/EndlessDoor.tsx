@@ -226,7 +226,7 @@ function EndlessDoor() {
     applyAngle(startAngle);
 
     const distance = Math.abs(targetAngle - startAngle);
-    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
 
     if (distance <= SETTLE_EPSILON || prefersReducedMotion) {
       applyAngle(targetAngle);

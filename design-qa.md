@@ -84,4 +84,21 @@ Measured per-file motion evidence and state data: `/tmp/drawer-rigorous-qa/repor
 - Open P1: none.
 - Open P2: none.
 
+## Visual restoration pass after v6 feedback
+
+The v6 forensic implementation was functionally correct but visually regressed from the earlier B-matched cabinet: eleven evenly spaced orange outlines turned the stack into a striped accordion, the initial state used tall open-cabinet geometry, and the card hierarchy had drifted from the calmer reference treatment. This pass keeps the eleven-file mechanics and restores the stronger visual system.
+
+- **Closed composition:** approved. The compact source-matched closed cabinet is restored as the true rest state, with eleven aligned semantic hit targets over its four visual rows.
+- **Open composition:** approved. Eleven independent file layers are grouped into four tight depth bands matching the earlier visual rhythm; removing a file still advances later files into its exact slot.
+- **Color hierarchy:** approved. Parked folders use neutral paper edges. Orange is reserved for the selected, retrieving, returning, pending, hovered, or focused record.
+- **Card hierarchy:** approved. The earlier arrangement is restored: file count at left; taxonomy and year at right; title; authored/literal description where one exists; one `View project` action.
+- **Return transition:** approved. Record content fades over the first 260 ms of return instead of disappearing into a blank sheet.
+- **Desktop states:** approved at 1440 × 900 for closed, retrieving, left-tab open, center-tab open, right-tab open, returning, queued retrieval, and settled replacement.
+- **Mobile states:** approved at 390 × 844 and 320 × 720. All eleven titles and open records fit; every title and action remains within its physical file; horizontal overflow is zero.
+- **Real pointer sweep:** 11/11 closed-state project selections reached the correct hash and settled open. Sequential replacement sweep: 10/10. Rapid queued switching settled to one active file with no returning/pending residue.
+- **Reduced motion:** direct retrieval and replacement both settle synchronously with the correct hash.
+- **Accessibility tree:** exactly eleven project buttons are exposed in either rest or open state; the inactive visual control set is `aria-hidden` and removed from the tab order.
+- **Regression:** 13/13 automated tests pass; production build passes; scripted browser matrix recorded zero exceptions and zero horizontal overflow.
+- **Incidental QA fix:** the Open Door Policy reduced-motion check now tolerates browsers/test environments whose `matchMedia` call returns no object.
+
 final result: passed
