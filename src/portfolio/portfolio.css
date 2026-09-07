@@ -991,3 +991,281 @@ body { margin: 0; background: var(--page); }
   .drawer-record--outgoing { visibility: hidden; }
   .drawer-tab { transition: none; }
 }
+
+/* Individual-file cabinet: every project is one complete physical record. */
+.project-drawer--individual-files {
+  width: min(760px, 100%);
+  height: auto;
+  aspect-ratio: 760 / 660;
+  margin-top: 20px;
+  overflow: hidden;
+  filter: none;
+}
+
+.project-drawer--individual-files::before,
+.project-drawer--individual-files::after {
+  display: none;
+}
+
+.drawer-cabinet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.drawer-cabinet--empty {
+  z-index: 0;
+  filter: drop-shadow(0 13px 11px rgb(62 47 33 / 13%));
+}
+
+.drawer-file-stack {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.drawer-file-layer {
+  position: absolute;
+  top: 0;
+  left: 8.8%;
+  z-index: var(--file-z);
+  width: 82.4%;
+  height: 70%;
+  color: #39332e;
+  pointer-events: none;
+  transform: translate3d(0, var(--file-stack-transform), 0);
+  transform-origin: 50% 100%;
+  transition: transform 520ms cubic-bezier(.65, 0, .35, 1);
+  will-change: transform;
+}
+
+.drawer-file-layer.is-active {
+  transform: translate3d(0, 0, 0);
+  transition-duration: 720ms;
+}
+
+.drawer-file-layer.is-returning {
+  transform: translate3d(0, var(--file-stack-transform), 0);
+  transition-duration: 500ms;
+  transition-timing-function: cubic-bezier(.55, .02, .78, .35);
+}
+
+.drawer-file-sheet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 4px rgb(72 49 30 / 7%));
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.drawer-file-tab {
+  position: absolute;
+  top: 1.45%;
+  z-index: 2;
+  width: 31%;
+  height: 4.8%;
+  padding: 0 10px;
+  overflow: hidden;
+  color: #4e463e;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--mono);
+  font-size: clamp(6px, 1vw, 9px);
+  font-weight: 400;
+  letter-spacing: .015em;
+  line-height: 1.05;
+  text-align: left;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 140ms ease, transform 180ms ease, text-shadow 180ms ease;
+}
+
+.drawer-file-tab > span:first-child {
+  margin-right: 6px;
+  color: #9a8f84;
+  font-size: .82em;
+}
+
+.drawer-file-tab--left { left: 0; }
+.drawer-file-tab--center { left: 34.5%; }
+.drawer-file-tab--right { right: 0; }
+
+.drawer-file-tab:hover,
+.drawer-file-layer.is-pending .drawer-file-tab,
+.drawer-file-tab[aria-expanded='true'] {
+  color: var(--accent);
+  text-shadow: 0 1px rgb(255 255 255 / 65%);
+}
+
+.drawer-file-tab:hover { transform: translateY(-2px); }
+
+.drawer-file-tab:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -4px;
+}
+
+.drawer-file-content {
+  position: absolute;
+  top: 10.3%;
+  right: 5.8%;
+  left: 5.8%;
+  z-index: 1;
+  height: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.project-drawer--individual-files[data-phase='retrieving'] .is-active.is-tucked .drawer-file-content,
+.project-drawer--individual-files[data-phase='open'] .is-active.is-tucked .drawer-file-content {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 20ms;
+}
+
+.drawer-file-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  color: #655d54;
+  font-family: var(--mono);
+  font-size: clamp(7px, 1vw, 10px);
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.drawer-file-copy {
+  padding-top: 29px;
+}
+
+.drawer-file-copy h3 {
+  max-width: 96%;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(31px, 5.7vw, 53px);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: .94;
+  text-transform: uppercase;
+}
+
+.drawer-file-copy h3::after {
+  content: '';
+  display: block;
+  width: min(245px, 58%);
+  margin-top: 17px;
+  border-top: 1px solid #aaa196;
+}
+
+.drawer-file-copy p {
+  max-width: 345px;
+  margin: 11px 0 0;
+  color: #514941;
+  font-family: var(--mono);
+  font-size: clamp(8px, 1.2vw, 12px);
+  line-height: 1.45;
+}
+
+.drawer-file-copy > span {
+  display: block;
+  margin-top: 10px;
+  color: #8b8177;
+  font-family: var(--mono);
+  font-size: clamp(6px, .9vw, 9px);
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.drawer-file-link {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  color: inherit;
+  font-family: var(--mono);
+  font-size: clamp(7px, 1vw, 10px);
+  letter-spacing: .04em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.drawer-file-link span[aria-hidden='true'],
+.drawer-file-link:hover { color: var(--accent); }
+
+.drawer-file-link:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.drawer-cabinet--foreground {
+  z-index: 30;
+  filter: drop-shadow(0 13px 11px rgb(62 47 33 / 13%));
+}
+
+.project-drawer--individual-files .drawer-label {
+  z-index: 31;
+}
+
+@media (max-width: 500px) {
+  .project-drawer--individual-files {
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .drawer-file-layer {
+    transform: translate3d(0, var(--file-mobile-stack-transform), 0);
+  }
+
+  .drawer-file-layer.is-active {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .drawer-file-layer.is-returning {
+    transform: translate3d(0, var(--file-mobile-stack-transform), 0);
+  }
+
+  .drawer-file-tab {
+    height: 14%;
+    padding-inline: 4px;
+    font-size: 6.5px;
+    letter-spacing: -.015em;
+  }
+
+  .drawer-file-layer.is-active .drawer-file-tab { height: 8%; }
+
+  .drawer-file-content { height: 42%; }
+  .drawer-file-meta { font-size: 7px; }
+  .drawer-file-copy { padding-top: 13px; }
+  .drawer-file-copy h3 { font-size: 24px; }
+  .drawer-file-copy h3::after {
+    width: 46%;
+    margin-top: 8px;
+  }
+  .drawer-file-copy p {
+    display: none;
+  }
+  .drawer-file-copy > span {
+    margin-top: 5px;
+    font-size: 6px;
+  }
+  .drawer-file-link {
+    bottom: -2px;
+    font-size: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-file-layer,
+  .drawer-file-tab,
+  .drawer-file-content { transition: none; }
+}

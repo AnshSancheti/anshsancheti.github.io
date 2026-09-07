@@ -7,6 +7,7 @@ beforeEach(() => {
 });
 
 test('renders the portfolio homepage', () => {
+  jest.useFakeTimers();
   render(<App />);
 
   expect(
@@ -23,35 +24,43 @@ test('renders the portfolio homepage', () => {
   expect(screen.getAllByRole('button', { name: /.+/ })).toHaveLength(11);
 
   fireEvent.click(screen.getByRole('button', { name: /Rendezvous/ }));
-  expect(screen.getByText('Two agents. One city.')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /View project.*Rendezvous/ }))
+  act(() => jest.advanceTimersByTime(720));
+  expect(screen.getByText('Two agents navigate New York through Street View, communicating only in drawings.')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Visit.*Rendezvous/ }))
     .toHaveAttribute('href', 'https://claude-explores-earth.fly.dev/');
 
   fireEvent.click(screen.getByRole('button', { name: /Endless Autumn/ }));
-  expect(screen.getByRole('link', { name: /View project.*Endless Autumn/ }))
+  act(() => jest.advanceTimersByTime(1220));
+  expect(screen.getByRole('link', { name: /Visit.*Endless Autumn/ }))
     .toHaveAttribute('href', '/endless-autumn/');
 
   fireEvent.click(screen.getByRole('button', { name: /Open Door Policy/ }));
-  expect(screen.getByRole('link', { name: /View project.*Open Door Policy/ }))
+  act(() => jest.advanceTimersByTime(1220));
+  expect(screen.getByRole('link', { name: /Visit.*Open Door Policy/ }))
     .toHaveAttribute('href', '/door/');
 
   fireEvent.click(screen.getByRole('button', { name: /Poll Position/ }));
-  expect(screen.getByRole('link', { name: /View project.*Poll Position/ }))
+  act(() => jest.advanceTimersByTime(1220));
+  expect(screen.getByRole('link', { name: /Visit.*Poll Position/ }))
     .toHaveAttribute('href', '/us-voter-turnout/');
+  jest.useRealTimers();
 });
 
 test('browses and closes project files from the keyboard', () => {
+  jest.useFakeTimers();
   render(<App />);
   const drawer = screen.getByTestId('project-drawer');
 
   fireEvent.keyDown(drawer, { key: 'ArrowDown' });
   expect(drawer).toHaveAttribute('data-open', 'true');
   expect(window.location.hash).toBe('#reddit-atlas');
-  expect(screen.getByText('24.88B traces')).toBeInTheDocument();
+  act(() => jest.advanceTimersByTime(720));
+  expect(screen.getByText(/Every Reddit post and comment/)).toBeInTheDocument();
 
   fireEvent.keyDown(drawer, { key: 'ArrowRight' });
   expect(window.location.hash).toBe('#new-new-york');
-  expect(screen.getByText('Updates weekly')).toBeInTheDocument();
+  act(() => jest.advanceTimersByTime(1220));
+  expect(screen.getByText('Weekly updating map of new and closing restaurants in NYC')).toBeInTheDocument();
 
   fireEvent.keyDown(drawer, { key: 'End' });
   expect(window.location.hash).toBe('#poll-position');
@@ -59,6 +68,8 @@ test('browses and closes project files from the keyboard', () => {
   fireEvent.keyDown(drawer, { key: 'Escape' });
   expect(drawer).toHaveAttribute('data-open', 'false');
   expect(window.location.hash).toBe('');
+  act(() => jest.runOnlyPendingTimers());
+  jest.useRealTimers();
 });
 
 test('returns the current physical file before settling the next selection', () => {
@@ -68,18 +79,41 @@ test('returns the current physical file before settling the next selection', () 
   fireEvent.click(screen.getByRole('button', { name: /Open Door Policy/ }));
   fireEvent.click(screen.getByRole('button', { name: /New New York/ }));
 
-  expect(
-    container.querySelector('.drawer-record--outgoing')
-  ).toHaveAttribute('data-record-project', 'open-door-policy');
-  expect(
-    container.querySelector('.drawer-record--incoming')
-  ).toHaveAttribute('data-record-project', 'new-new-york');
-  expect(container.querySelectorAll('.drawer-record')).toHaveLength(2);
+  const outgoing = container.querySelector('[data-record-project="open-door-policy"]');
+  const incoming = container.querySelector('[data-record-project="new-new-york"]');
+  expect(outgoing).toHaveClass('is-returning');
+  expect(incoming).toHaveClass('is-pending');
+  expect(container.querySelectorAll('.drawer-file-layer')).toHaveLength(11);
 
-  act(() => jest.advanceTimersByTime(950));
-  expect(container.querySelector('.drawer-record--outgoing')).not.toBeInTheDocument();
-  expect(container.querySelectorAll('.drawer-record')).toHaveLength(1);
+  act(() => jest.advanceTimersByTime(500));
+  expect(outgoing).not.toHaveClass('is-returning');
+  expect(incoming).toHaveClass('is-active');
+  act(() => jest.advanceTimersByTime(350));
+  expect(incoming).toHaveClass('is-tucked');
+  act(() => jest.advanceTimersByTime(370));
+  expect(screen.getByTestId('project-drawer')).toHaveAttribute('data-phase', 'open');
   jest.useRealTimers();
+});
+
+test('settles project retrieval immediately when reduced motion is requested', () => {
+  const originalMatchMedia = window.matchMedia;
+  window.matchMedia = jest.fn().mockReturnValue({ matches: true });
+  const { container } = render(<App />);
+  const drawer = screen.getByTestId('project-drawer');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Rendezvous' }));
+  expect(drawer).toHaveAttribute('data-phase', 'open');
+  expect(container.querySelector('[data-record-project="rendezvous"]'))
+    .toHaveClass('is-active', 'is-tucked');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Endless Autumn' }));
+  expect(drawer).toHaveAttribute('data-phase', 'open');
+  expect(container.querySelector('[data-record-project="rendezvous"]'))
+    .not.toHaveClass('is-active', 'is-tucked');
+  expect(container.querySelector('[data-record-project="endless-autumn"]'))
+    .toHaveClass('is-active', 'is-tucked');
+
+  window.matchMedia = originalMatchMedia;
 });
 
 test('opens a project file from a shared hash URL', () => {
@@ -87,7 +121,7 @@ test('opens a project file from a shared hash URL', () => {
   render(<App />);
 
   expect(screen.getByTestId('project-drawer')).toHaveAttribute('data-open', 'true');
-  expect(screen.getByText('652,168 living trees')).toBeInTheDocument();
+  expect(screen.getByText('digital senescence')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Endless Autumn/ })).toHaveAttribute(
     'aria-expanded',
     'true'

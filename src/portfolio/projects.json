@@ -3,7 +3,6 @@
     "title": "Reddit Atlas",
     "year": "2026",
     "tags": "data, map",
-    "fact": "24.88B traces",
     "description": "Every Reddit post and comment from 2006–2025, embedded and clustered by user participation.",
     "href": "https://reddit-atlas.fly.dev/"
   },
@@ -11,7 +10,6 @@
     "title": "New New York",
     "year": "2026",
     "tags": "data, NYC",
-    "fact": "Updates weekly",
     "description": "Weekly updating map of new and closing restaurants in NYC",
     "href": "https://newnewyork.dev/"
   },
@@ -19,7 +17,6 @@
     "title": "The Artisanal Tax",
     "year": "2026",
     "tags": "data, NYC",
-    "fact": "5,615,271 menu rows",
     "description": "Scraped every menu item in NYC I could get my hands on to figure out where I'm getting upcharged for fries.",
     "href": "https://sizzle-index.fly.dev/"
   },
@@ -27,7 +24,6 @@
     "title": "Outbid",
     "year": "2026",
     "tags": "game, art",
-    "fact": "Two paintings. One price.",
     "description": "Guess which painting sold for more. Learned nothing about art and too much about money.",
     "href": "https://lot-shot.fly.dev/"
   },
@@ -35,7 +31,6 @@
     "title": "DONGs Gallery",
     "year": "2026",
     "tags": "archive, web",
-    "fact": "1,044 sites preserved",
     "description": "An index of all of VSauce’s DONGs (Do Online Now, Guys): tagged and organized.",
     "href": "/dongs/gallery.html",
     "newTab": true
@@ -44,7 +39,6 @@
     "title": "Fourcorners",
     "year": "2025",
     "tags": "tool, memes",
-    "fact": "Two axes. Anything goes.",
     "description": "Political compass memes but for anything on two axes.",
     "href": "https://fourcorners.fly.dev/"
   },
@@ -52,7 +46,6 @@
     "title": "Crosswars",
     "year": "2025",
     "tags": "game, multiplayer",
-    "fact": "Real-time, head-to-head",
     "description": "Real-time PvP crosswords (NYT Mini edition).",
     "href": "https://crosswars.fly.dev/"
   },
@@ -60,31 +53,26 @@
     "title": "Rendezvous",
     "year": "2026",
     "tags": "agents, experiment",
-    "fact": "Two agents. One city.",
-    "description": "They navigate New York through Street View, communicating only through wordless drawings.",
+    "description": "Two agents navigate New York through Street View, communicating only in drawings.",
     "href": "https://claude-explores-earth.fly.dev/"
   },
   {
     "title": "Open Door Policy",
     "year": "2026",
     "tags": "object, interaction",
-    "fact": "One door. No final room.",
-    "description": "An endless hand-drawn door.",
     "href": "/door/"
   },
   {
     "title": "Endless Autumn",
     "year": "2026",
     "tags": "data, map",
-    "fact": "652,168 living trees",
     "description": "digital senescence",
     "href": "/endless-autumn/"
   },
   {
     "title": "Poll Position",
     "tags": "data, politics",
-    "fact": "1972–2024",
-    "description": "State-by-state presidential turnout across two differently defined public datasets.",
+    "description": "State-by-state presidential turnout, 1972–2024.",
     "href": "/us-voter-turnout/"
   }
 ]
