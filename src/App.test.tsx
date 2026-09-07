@@ -61,6 +61,27 @@ test('browses and closes project files from the keyboard', () => {
   expect(window.location.hash).toBe('');
 });
 
+test('returns the current physical file before settling the next selection', () => {
+  jest.useFakeTimers();
+  const { container } = render(<App />);
+
+  fireEvent.click(screen.getByRole('button', { name: /Open Door Policy/ }));
+  fireEvent.click(screen.getByRole('button', { name: /New New York/ }));
+
+  expect(
+    container.querySelector('.drawer-record--outgoing')
+  ).toHaveAttribute('data-record-project', 'open-door-policy');
+  expect(
+    container.querySelector('.drawer-record--incoming')
+  ).toHaveAttribute('data-record-project', 'new-new-york');
+  expect(container.querySelectorAll('.drawer-record')).toHaveLength(2);
+
+  act(() => jest.advanceTimersByTime(950));
+  expect(container.querySelector('.drawer-record--outgoing')).not.toBeInTheDocument();
+  expect(container.querySelectorAll('.drawer-record')).toHaveLength(1);
+  jest.useRealTimers();
+});
+
 test('opens a project file from a shared hash URL', () => {
   window.history.pushState({}, '', '/#endless-autumn');
   render(<App />);

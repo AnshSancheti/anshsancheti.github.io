@@ -355,7 +355,7 @@ body { margin: 0; background: var(--page); }
   text-transform: uppercase;
 }
 
-.project-drawer[data-open='false'] .drawer-label {
+.project-drawer[data-cabinet-open='false'] .drawer-label {
   top: 83.3%;
 }
 
@@ -604,6 +604,10 @@ body { margin: 0; background: var(--page); }
   filter: drop-shadow(0 13px 11px rgb(62 47 33 / 13%));
 }
 
+.drawer-visual {
+  transition: none;
+}
+
 .drawer-visuals::before,
 .drawer-visuals::after {
   display: none;
@@ -617,8 +621,8 @@ body { margin: 0; background: var(--page); }
 
 .drawer-visual--closed { opacity: 1; }
 .drawer-visual--open { opacity: 0; }
-.project-drawer[data-open='true'] .drawer-visual--closed { opacity: 0; }
-.project-drawer[data-open='true'] .drawer-visual--open { opacity: 1; }
+.project-drawer[data-cabinet-open='true'] .drawer-visual--closed { opacity: 0; }
+.project-drawer[data-cabinet-open='true'] .drawer-visual--open { opacity: 1; }
 
 .drawer-tabs {
   position: absolute;
@@ -667,7 +671,7 @@ body { margin: 0; background: var(--page); }
   text-shadow: 0 1px rgb(255 255 255 / 65%);
 }
 
-.project-drawer[data-open='false'] .drawer-tab {
+.project-drawer[data-cabinet-open='false'] .drawer-tab {
   top: var(--tab-closed-top);
 }
 
@@ -844,5 +848,146 @@ body { margin: 0; background: var(--page); }
 @media (prefers-reduced-motion: reduce) {
   .drawer-visual,
   .drawer-record,
+  .drawer-tab { transition: none; }
+}
+
+/* Retrieval mechanics: each project record travels from its own physical row. */
+.drawer-visuals {
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Swap the cabinet shell atomically so moving records stay physically occluded. */
+.drawer-visual {
+  transition: none;
+}
+
+.drawer-record {
+  top: 0;
+  right: auto;
+  left: 8.8%;
+  z-index: 1;
+  display: block;
+  width: 82.4%;
+  height: 70%;
+  padding: 0;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  transform-origin: 50% 100%;
+  will-change: transform;
+  transition: none;
+}
+
+.drawer-record--incoming {
+  animation: drawer-record-retrieve 720ms cubic-bezier(.65, 0, .35, 1) both;
+  animation-delay: var(--record-delay);
+}
+
+.drawer-record--outgoing {
+  animation: drawer-record-return 420ms cubic-bezier(.55, .02, .78, .35) both;
+}
+
+.drawer-record--settled {
+  transform: translate3d(0, 0, 0);
+}
+
+.drawer-record-sheet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 5px 5px rgb(72 49 30 / 8%));
+  pointer-events: none;
+}
+
+.drawer-record-content {
+  position: absolute;
+  top: 10.3%;
+  right: 5.8%;
+  left: 5.8%;
+  height: 50%;
+  pointer-events: auto;
+}
+
+.drawer-record--outgoing .drawer-record-content {
+  pointer-events: none;
+}
+
+.drawer-record-meta,
+.drawer-record-copy,
+.drawer-record-actions {
+  position: relative;
+  z-index: 1;
+}
+
+.drawer-record-copy {
+  padding-top: 29px;
+}
+
+.drawer-record-actions {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+.drawer-tabs {
+  z-index: 3;
+}
+
+.drawer-tab {
+  transition:
+    color 140ms ease,
+    transform 180ms ease,
+    text-shadow 180ms ease;
+}
+
+@keyframes drawer-record-retrieve {
+  0% {
+    transform: translate3d(0, var(--record-travel), 0) scale(.993);
+  }
+  58% {
+    transform: translate3d(0, -1.5%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes drawer-record-return {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(0, var(--record-travel), 0) scale(.993);
+  }
+}
+
+@media (max-width: 500px) {
+  .drawer-record {
+    top: 0;
+    right: auto;
+    left: 8.8%;
+    width: 82.4%;
+    height: 70%;
+  }
+
+  .drawer-record-content {
+    top: 10.3%;
+    right: 5.8%;
+    left: 5.8%;
+    height: 50%;
+  }
+
+  .drawer-record-copy { padding-top: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-record--incoming,
+  .drawer-record--outgoing { animation: none; }
+  .drawer-record--incoming { transform: translate3d(0, 0, 0); }
+  .drawer-record--outgoing { visibility: hidden; }
   .drawer-tab { transition: none; }
 }
