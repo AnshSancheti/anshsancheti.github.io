@@ -1,0 +1,15 @@
+Emoji Preview
+
+Images are loaded from the RealityRipple emoji directory.
+https://github.com/RealityRipple/emoji/tree/c71981d0e6dfa77d1e5662959d51e15f328612c1
+
+Apple Color Emoji © Apple Inc.
+Google Noto Emoji © Google LLC
+https://github.com/googlefonts/noto-emoji
+WhatsApp and Facebook emoji © Meta Platforms, Inc. and affiliates
+Samsung One UI Emoji © Samsung Electronics Co.
+Twemoji graphics © Twitter, Inc. and other contributors, CC BY 4.0
+https://github.com/jdecked/twemoji
+https://creativecommons.org/licenses/by/4.0/
+
+The designs are displayed at preview size for comparison.

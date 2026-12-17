@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync, existsSync } from 'node:fs';
-import { device, fit, limit, tokenizer } from '../public/emoji/message.js';
+import { readFileSync } from 'node:fs';
+import { device, fit, limit, tokenizer, imageKey } from '../public/emoji/message.js';
 import { platforms } from '../public/emoji/platforms.js';
 
 test('detects the likely native set and tolerates reduced Android UAs', () => {
@@ -22,34 +22,28 @@ test('caps UTF-8 without slicing a flag, family or combining accent', () => {
   }
 });
 
-const path = new URL('../public/emoji/art/', import.meta.url);
-const manifest = new URL('index.json', path);
 test('preserves multiline text, emoji presentation, flags, keycaps and joins', () => {
-  const split = tokenizer({ side: 3, sequences: ['❤️', '1️⃣', '👩🏾‍🚀', '🇬🇧', '👨‍👩‍👧‍👦', '©️'] });
+  const split = tokenizer({ sequences: ['❤️', '1️⃣', '👩🏾‍🚀', '🇬🇧', '👨‍👩‍👧‍👦', '©️'] });
   const raw = '<h1>\t\n\n❤️❤❤︎ 1️⃣1⃣👩🏾‍🚀 🇬🇧👨‍👩‍👧‍👦 © ©️ ™ 😁';
   const parts = split(raw);
   assert.equal(parts.map(t => t.value ?? t).join(''), raw);
-  assert.deepEqual(parts.filter(t => t.value).map(t => t.page), [0,0,0,0,0,0,0,0,-1]);
+  assert.deepEqual(parts.filter(t => t.value).map(t => t.index), [0,0,1,1,2,3,4,5,undefined]);
   assert.equal(split('1 * # © ™ http://example.org')[0], '1 * # © ™ http://example.org');
 });
 
-test('every example and every individual glyph points to a packed sheet', { skip: !existsSync(manifest) }, () => {
-  const data = JSON.parse(readFileSync(manifest));
+test('each catalog sequence resolves to a unique upstream filename', () => {
+  const data = JSON.parse(readFileSync(new URL('../public/emoji/emoji.json', import.meta.url)));
+  assert.match(data.revision, /^[0-9a-f]{40}$/);
+  assert.deepEqual(Object.keys(platforms), ['apple', 'noto', 'whatsapp', 'oneui', 'facebook', 'twemoji']);
   const split = tokenizer(data);
   for (const sample of data.examples) {
     assert.equal(split(sample).length, 8);
-    assert.ok(split(sample).every(t => t.page === 0));
+    assert.ok(split(sample).every(t => t.index !== undefined));
   }
+  assert.equal(imageKey('1️⃣'), '0031-fe0f-20e3');
+  assert.equal(imageKey('👩🏾‍🚀'), '1f469-1f3fe-200d-1f680');
+  assert.equal(new Set(data.sequences.map(imageKey)).size, 3781);
   data.sequences.forEach((sequence, index) => {
-    const [token] = split(sequence);
-    assert.equal(token.value, sequence);
-    assert.equal(token.page, Math.floor(index / data.side ** 2));
-    assert.equal(token.x, index % data.side / (data.side - 1) * 100);
-    assert.equal(token.y, Math.floor(index / data.side) % data.side / (data.side - 1) * 100);
+    assert.deepEqual(split(sequence), [{ value: sequence, index }]);
   });
-  for (const id of Object.keys(platforms)) {
-    for (let page = 0; page < Math.ceil(data.sequences.length / data.side ** 2); page++) {
-      assert.ok(existsSync(new URL(id + '-' + page + '.webp', path)), id + ' ' + page);
-    }
-  }
 });

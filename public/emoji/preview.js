@@ -1,5 +1,5 @@
 import { platforms, logo } from './platforms.js';
-import { fit, device, tokenizer, limit } from './message.js';
+import { fit, device, tokenizer, limit, imageKey } from './message.js';
 
 const $ = id => document.getElementById(id);
 const input = $('message');
@@ -16,10 +16,12 @@ let example = 0;
 let zoom = 0;
 let tokenize;
 let tokens = [];
-let revision = 0;
-const sheets = new Map();
-const sheetRules = document.createElement('style');
-document.head.append(sheetRules);
+let imageRoot;
+let imageKeys;
+const requested = new Set();
+const failed = new Set();
+const rules = document.createElement('style');
+document.head.append(rules);
 
 function defaults() {
   return ids.filter(id => id !== source && id !== 'twemoji');
@@ -122,36 +124,51 @@ function scale(step) {
 $('smaller').onclick = () => scale(zoom - 1);
 $('larger').onclick = () => scale(zoom + 1);
 
-// Load each sheet once. Its rule switches every matching glyph from native
-// text to artwork at the same time, including glyphs in subsequent edits.
-function loadSheet(name) {
-  if (!sheets.has(name)) {
-    const img = new Image();
-    img.src = './art/' + name + '.webp?v=2';
-    const ready = img.decode().then(() => {
-      sheetRules.sheet.insertRule('.' + name + '{background-image:url("' + img.src + '");--pending:none}');
-      return true;
-    }).catch(() => {
-      sheetRules.sheet.insertRule('.' + name + '{--pending:none;--native:var(--ink);border-bottom:2px dotted #aa7834}');
-      return false;
-    });
-    sheets.set(name, ready);
+// Request only visible artwork. Repeated emoji share one image and CSS rule.
+// Only the pinned catalog, never the editor text, supplies image paths.
+const visible = new IntersectionObserver(entries => {
+  const names = new Set();
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting || !target.isConnected) continue;
+    visible.unobserve(target);
+    names.add(target.dataset.image);
   }
-  return sheets.get(name);
+  for (const name of [...names].sort()) {
+    if (requested.has(name)) continue;
+    requested.add(name);
+    const [vendor, index] = name.split('-');
+    const img = new Image();
+    img.src = imageRoot + vendor + '/' + imageKeys[index] + '.png';
+    img.decode().then(() => {
+      rules.sheet.insertRule('.' + name + '{background-image:url("' + img.src + '");--pending:none}');
+    }).catch(() => {
+      failed.add(name);
+      rules.sheet.insertRule('.' + name + '{--pending:none;--native:var(--ink);border-bottom:2px dotted #aa7834}');
+      showFallback();
+    });
+  }
+}, { rootMargin: '180px' });
+
+function showFallback() {
+  const unavailable = [...failed].some(name => rows.getElementsByClassName(name).length);
+  $('fallback').textContent = unavailable
+    ? 'Some artwork didn’t load. Underlined emoji use your device’s design. Reload to retry.'
+    : rows.querySelector('.missing') ? 'Underlined emoji use your device’s design.' : '';
 }
 
-function glyph(token, id, pending) {
+function glyph(token, id) {
   const el = document.createElement('span');
   el.textContent = token.value;
-  if (token.page === -1) {
+  if (token.index === undefined) {
     el.className = 'glyph missing';
     return el;
   }
-  const name = id + '-' + token.page;
+  const name = id + '-' + token.index;
   el.className = 'glyph artwork ' + name;
-  el.style.setProperty('--x', token.x + '%');
-  el.style.setProperty('--y', token.y + '%');
-  if (!pending.has(name)) pending.set(name, loadSheet(name));
+  if (!requested.has(name)) {
+    el.dataset.image = name;
+    visible.observe(el);
+  }
   return el;
 }
 
@@ -179,15 +196,16 @@ function createRow(id) {
 
 function render() {
   if (!tokenize) return;
-  const current = ++revision;
-  const pending = new Map();
   const sample = !input.value;
   rows.classList.toggle('example', sample);
   rows.classList.toggle('short', !sample && tokens.length <= 12 && tokens.every(t => typeof t !== 'string' || !t.trim()));
   rows.classList.toggle('compact', tokens.length <= 3 && tokens.every(t => t.value));
   const top = rows.querySelector('.message')?.scrollTop || 0;
   for (const row of Array.from(rows.children)) {
-    if (!selected.includes(row.id)) row.remove();
+    if (!selected.includes(row.id)) {
+      for (const el of row.querySelectorAll('[data-image]')) visible.unobserve(el);
+      row.remove();
+    }
   }
   selected.forEach((id, order) => {
     const row = $(id) || createRow(id);
@@ -199,15 +217,11 @@ function render() {
     for (const token of tokens) {
       const value = typeof token === 'string' ? token : token.value;
       if (!node || node.textContent !== value) break;
-      if (token.page >= 0) {
-        const name = id + '-' + token.page;
-        pending.set(name, sheets.get(name));
-      }
       node = node.nextSibling;
       index++;
     }
-    if (node && index === 0) body.replaceChildren();
-    else while (node) {
+    while (node) {
+      if (node.dataset?.image) visible.unobserve(node);
       const next = node.nextSibling;
       node.remove();
       node = next;
@@ -215,17 +229,12 @@ function render() {
     const tail = document.createDocumentFragment();
     for (; index < tokens.length; index++) {
       const token = tokens[index];
-      tail.append(typeof token === 'string' ? token : glyph(token, id, pending));
+      tail.append(typeof token === 'string' ? token : glyph(token, id));
     }
     body.append(tail);
   });
   if (top) for (const box of rows.querySelectorAll('.message')) box.scrollTop = top;
-  const unknown = tokens.some(t => t.page === -1);
-  $('fallback').textContent = unknown ? 'Underlined emoji use your device’s design.' : '';
-  Promise.all(pending.values()).then(results => {
-    if (revision !== current) return;
-    if (results.includes(false)) $('fallback').textContent = 'Some artwork didn’t load. Underlined emoji use your device’s design. Reload to retry.';
-  });
+  showFallback();
 }
 
 function update() {
@@ -246,7 +255,7 @@ input.oninput = event => { if (!event.isComposing) update(); };
 input.oncompositionend = update;
 
 async function start() {
-  const manifest = fetch('./art/index.json?v=2').then(r => r.json());
+  const manifest = fetch('./emoji.json').then(r => r.json());
   if (source === 'noto' && /Android/.test(navigator.userAgent)) {
     try {
       const info = await navigator.userAgentData?.getHighEntropyValues(['model']);
@@ -255,7 +264,8 @@ async function start() {
   }
   setup();
   const data = await manifest;
-  rows.style.setProperty('--side', data.side * 100 + '%');
+  imageRoot = 'https://raw.githubusercontent.com/RealityRipple/emoji/' + data.revision + '/';
+  imageKeys = data.sequences.map(imageKey);
   examples = data.examples;
   tokenize = tokenizer(data);
   update();

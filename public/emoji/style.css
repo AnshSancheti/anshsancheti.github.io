@@ -133,8 +133,8 @@ h3 { font-size: 15px; letter-spacing: -.025em; font-weight: 550; margin: 0; disp
   line-height: 1.4;
   white-space: nowrap;
   background-repeat: no-repeat;
-  background-size: var(--side) var(--side);
-  background-position: var(--x) var(--y);
+  background-size: 95%;
+  background-position: center;
 }
 .artwork { color: var(--native, transparent); }
 .artwork::after {

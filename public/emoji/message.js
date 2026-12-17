@@ -21,7 +21,11 @@ export function device(ua, model = '') {
 }
 
 const key = value => value.replaceAll('\uFE0F', '');
-export function tokenizer({ sequences, side }) {
+export function imageKey(sequence) {
+  return Array.from(sequence, char => char.codePointAt(0).toString(16).padStart(4, '0')).join('-');
+}
+
+export function tokenizer({ sequences }) {
   const index = new Map(sequences.map((value, i) => [key(value), i]));
   return text => {
     const tokens = [];
@@ -32,8 +36,7 @@ export function tokenizer({ sequences, side }) {
       const i = index.get(key(segment));
       if (i === undefined && !/[\p{Emoji_Presentation}\uFE0F]/u.test(segment)) continue;
       if (offset > start) tokens.push(text.slice(start, offset));
-      tokens.push({ value: segment, page: i === undefined ? -1 : Math.floor(i / side ** 2),
-        x: (i % side) / (side - 1) * 100, y: (Math.floor(i / side) % side) / (side - 1) * 100 });
+      tokens.push({ value: segment, index: i });
       start = offset + segment.length;
     }
     if (start < text.length) tokens.push(text.slice(start));
