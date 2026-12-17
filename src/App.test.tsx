@@ -33,6 +33,7 @@ test('renders the portfolio homepage', () => {
   expect(screen.getByRole('link', { name: /New New York/ })).toHaveTextContent(
     'Weekly updating map of new and closing restaurants in NYC'
   );
+  expect(screen.getByRole('link', { name: 'Emoji Preview' })).toHaveAttribute('href', '/emoji/');
   const dongsGallery = screen.getByRole('link', { name: /DONGs Gallery/ });
   expect(dongsGallery).toHaveAttribute('target', '_blank');
   expect(dongsGallery).toHaveAttribute('rel', 'noreferrer');

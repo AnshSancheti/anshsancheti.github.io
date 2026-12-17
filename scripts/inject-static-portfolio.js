@@ -57,6 +57,7 @@ const staticPortfolio = `
           <div class="minimal-column">
             <h2>Artifacts</h2>
             <div class="minimal-links">
+              <a href="/emoji/">Emoji Preview <span class="minimal-arrow" aria-hidden="true"></span></a>
               <a href="https://claude-explores-earth.fly.dev/" target="_blank" rel="noreferrer">Rendezvous <span class="minimal-arrow minimal-arrow--external" aria-hidden="true"></span></a>
               <a href="/door/">Open Door Policy <span class="minimal-arrow" aria-hidden="true"></span></a>
               <a href="/endless-autumn/">Endless Autumn <span class="minimal-arrow" aria-hidden="true"></span></a>

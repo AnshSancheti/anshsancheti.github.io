@@ -50,6 +50,7 @@ export default function PortfolioPrototype() {
           <div className="minimal-column">
             <h2>Artifacts</h2>
             <div className="minimal-links">
+              <a href="/emoji/">Emoji Preview <span className="minimal-arrow" aria-hidden="true" /></a>
               <a href="https://claude-explores-earth.fly.dev/" target="_blank" rel="noreferrer">Rendezvous <span className="minimal-arrow minimal-arrow--external" aria-hidden="true" /></a>
               <a href="/door/">Open Door Policy <span className="minimal-arrow" aria-hidden="true" /></a>
               <a href="/endless-autumn/">Endless Autumn <span className="minimal-arrow" aria-hidden="true" /></a>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <title>Emoji Preview</title>
+  <meta name="description" content="See how the same message looks on iPhone, Android, WhatsApp, Samsung, Facebook and X.">
+  <base href="/emoji/">
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./preview.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+    <symbol id="device" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 19h20"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 19h2"/></symbol>
+    <symbol id="clipboard" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 5-4m4-5q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+  </svg>
+  <main>
+    <header>
+      <h1><img src="./mark.svg" alt="" width="66" height="53">Emoji <em>Preview</em></h1>
+      <button id="about" aria-label="How it works" aria-haspopup="dialog"><svg><use href="#info"/></svg><span>How it works</span></button>
+    </header>
+    <div class="editor">
+      <textarea id="message" aria-label="Your message" dir="auto" placeholder="Type or paste a message…" spellcheck="false" autocomplete="off"></textarea>
+      <div class="tray">
+        <span class="device"><svg><use id="deviceIcon" href="#device"/></svg><span id="source">This device</span></span>
+        <span id="meter"></span>
+        <button id="paste"><svg><use href="#clipboard"/></svg>Paste</button>
+        <button id="clear" hidden><svg><use href="#close"/></svg>Clear</button>
+      </div>
+    </div>
+    <p role="status" id="notice"></p>
+    <section aria-label="Platform previews">
+      <div class="toolbar">
+        <button id="sample" aria-label="Shuffle example"><svg><use href="#shuffle"/></svg>Example</button>
+        <div id="zoom" hidden>
+          <button id="smaller" aria-label="Smaller previews"><svg><use href="#minus"/></svg></button>
+          <span>Aa</span>
+          <button id="larger" aria-label="Larger previews"><svg><use href="#plus"/></svg></button>
+        </div>
+        <details>
+          <summary><svg><use href="#settings"/></svg>Platforms</summary>
+          <div class="menu">
+            <div id="options"></div>
+            <button id="reset">Restore defaults</button>
+          </div>
+        </details>
+      </div>
+      <div id="rows"></div>
+      <p role="status" id="fallback"></p>
+    </section>
+    <noscript>Turn on JavaScript for live emoji previews.</noscript>
+  </main>
+  <dialog aria-labelledby="title">
+    <div class="dialogTitle">
+      <h2 id="title">How it works</h2>
+      <button aria-label="Close"><svg><use href="#close"/></svg></button>
+    </div>
+    <p>Type or paste above to replace the example. The box shows your device’s own emoji. We estimate its style from your browser and leave it out of the comparisons when we can.</p>
+    <p>Android shows Google’s designs. Samsung has its own set. WhatsApp shows its Android and web designs. On iPhone, WhatsApp uses Apple’s.</p>
+    <p>These are snapshots. Versions and line wrapping can vary. Long previews scroll together. A dotted underline marks an emoji shown by your device instead.</p>
+    <p>Up to 32 KiB per message. Your text stays in this tab. Only platform choices are saved in this browser.</p>
+    <small>Artwork via <a href="https://github.com/RealityRipple/emoji" target="_blank" rel="noreferrer">RealityRipple</a> · <a href="./art/credits.txt" target="_blank" rel="noreferrer">Credits &amp; licenses</a></small>
+  </dialog>
+</body>
+</html>
