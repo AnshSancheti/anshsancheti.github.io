@@ -2,7 +2,7 @@
 
 > Ansh Sancheti is a senior software engineer and builder in New York, working across AI systems, large-scale data products, interactive maps, games, and web archives.
 
-Canonical site: https://anshsancheti.github.io/
+Canonical site: https://unch.land/
 GitHub: https://github.com/AnshSancheti
 LinkedIn: https://www.linkedin.com/in/ansh-sancheti-10b043aa
 
@@ -24,17 +24,17 @@ Ansh is a senior software engineer at [Teleskope](https://www.teleskope.ai/), bu
 - [New New York](https://newnewyork.dev/): A continuously maintained map of newly recorded and recently closing New York City restaurants. It combines open place datasets, verified community submissions, editorial-source monitoring, and human review rather than treating a single roundup as a database.
 - [The Spread](https://sizzle-index.fly.dev/): Converts 5,615,271 public menu rows into an interactive comparison of prices for 500 dishes across 219 New York City neighborhoods.
 - [Outbid](https://lot-shot.fly.dev/): A daily and endless higher-or-lower game built from verified blue-chip painting auction records, focused on the strange relationship between art and money.
-- [DONGs Gallery](https://anshsancheti.github.io/dongs/gallery.html): Preserves and curates 1,044 websites featured by VSauce, including screenshots, descriptions, editorial tags, ratings, and archived replacements for destinations lost to link rot or Flash.
+- [DONGs Gallery](https://unch.land/dongs/gallery.html): Preserves and curates 1,044 websites featured by VSauce, including screenshots, descriptions, editorial tags, ratings, and archived replacements for destinations lost to link rot or Flash.
 - [Fourcorners](https://fourcorners.fly.dev/): A shareable quadrant-chart maker for placing anything on two custom axes, with reusable templates, public galleries, and stable result URLs.
 - [Crosswars](https://crosswars.fly.dev/): A real-time player-versus-player crossword race with temporary rooms, synchronized progress over WebSockets, rematches, and a single-player daily mode.
 
 ## Smaller artifacts
 
-- [Emoji Preview](https://anshsancheti.github.io/emoji/) compares how a message looks on iOS, Android, Samsung, WhatsApp, Facebook and X.
+- [Emoji Preview](https://unch.land/emoji/) compares how a message looks on iOS, Android, Samsung, WhatsApp, Facebook and X.
 - [Rendezvous](https://claude-explores-earth.fly.dev/): Two autonomous AI agents navigate New York City through Street View while trying to find one another, communicating through a single shared sequence of wordless drawings, built to explore agentic AI systems and emergent LLM behavior.
-- [Open Door Policy](https://anshsancheti.github.io/door/): A hand-drawn interactive door that reveals another door every time it opens.
-- [Endless Autumn](https://anshsancheti.github.io/endless-autumn/): digital senescence
-- [Poll Position](https://anshsancheti.github.io/us-voter-turnout/): An interactive state-by-state turnout explorer spanning presidential elections from 1972 through 2024 and reconciling two differently defined public datasets.
+- [Open Door Policy](https://unch.land/door/): A hand-drawn interactive door that reveals another door every time it opens.
+- [Endless Autumn](https://unch.land/endless-autumn/): digital senescence
+- [Poll Position](https://unch.land/us-voter-turnout/): An interactive state-by-state turnout explorer spanning presidential elections from 1972 through 2024 and reconciling two differently defined public datasets.
 
 ## Research in progress
 

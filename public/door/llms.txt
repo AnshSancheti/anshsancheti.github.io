@@ -2,8 +2,8 @@
 
 > A hand-drawn interactive door that reveals another door every time it opens.
 
-Canonical URL: https://anshsancheti.github.io/door/
-Creator: [Ansh Sancheti](https://anshsancheti.github.io/)
+Canonical URL: https://unch.land/door/
+Creator: [Ansh Sancheti](https://unch.land/)
 Status: Public interactive artifact
 
 ## What it is
@@ -14,5 +14,5 @@ Visitors drag the door open or shut, or use the keyboard; it only finishes a swi
 
 ## Important links
 
-- [View Open Door Policy](https://anshsancheti.github.io/door/)
-- [More work by Ansh Sancheti](https://anshsancheti.github.io/)
+- [View Open Door Policy](https://unch.land/door/)
+- [More work by Ansh Sancheti](https://unch.land/)

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://anshsancheti.github.io/sitemap.xml
+Sitemap: https://unch.land/sitemap.xml
