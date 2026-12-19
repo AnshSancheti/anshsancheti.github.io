@@ -23,11 +23,16 @@ const projectRows = projects.map((project) => {
     ? ' target="_blank" rel="noreferrer"'
     : '';
 
+  // A project may have no description; leave the line out instead of printing "undefined".
+  const description = project.description
+    ? `
+                <span>${escapeHtml(project.description)}</span>`
+    : '';
+
   return `
             <a class="minimal-project" href="${escapeHtml(project.href)}"${externalAttributes}>
               <span class="minimal-project-copy">
-                <strong>${escapeHtml(project.title)}</strong>
-                <span>${escapeHtml(project.description)}</span>
+                <strong>${escapeHtml(project.title)}</strong>${description}
               </span>
               <span class="minimal-arrow minimal-arrow--external" aria-hidden="true"></span>
             </a>`;
