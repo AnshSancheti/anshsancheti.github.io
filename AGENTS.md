@@ -2,25 +2,24 @@
 
 ## Project Structure & Module Organization
 - Source: `src/` — `App.tsx`, `PhysicsVisual.tsx`, styles (`App.css`, `index.css`).
-- Tests: colocated `*.test.tsx` (e.g., `src/App.test.tsx`); Jest setup in `src/setupTests.ts`.
-- Assets: `public/` (`index.html`, icons, manifest).
-- Config: `package.json`, `tsconfig.json`; CRA scaffolding via `react-scripts`.
+- Tests: colocated `*.test.tsx` (e.g., `src/App.test.tsx`); setup in `vitest.setup.ts` and `src/setupTests.ts`.
+- Page template: `index.html` at the repository root. Assets: `public/` (icons, manifest), copied to `build/` unchanged.
+- Config: `package.json`, `tsconfig.json`, `vite.config.mts` (Vite build, Vitest tests).
 
 ## Build, Test, and Development Commands
-- `npm start`: Launches CRA dev server with HMR at `http://localhost:3000`.
-- `npm test`: Runs Jest in watch mode (React Testing Library enabled).
-- `npm run build`: Produces production build in `build/`.
-- `npm run eject`: Not recommended; discuss before using.
+- `npm start`: Launches the Vite dev server with HMR at `http://localhost:3000`.
+- `npm test`: Runs Vitest in watch mode (`CI=true` runs once); React Testing Library enabled.
+- `npm run build`: Type-checks with `tsc`, builds with Vite into `build/`, then `postbuild` writes the static pages.
 
 ## Coding Style & Naming Conventions
 - Language: TypeScript + React (functional components, hooks).
 - Indentation: 2 spaces; keep semicolons and imports consistent with existing files.
 - Names: Components in PascalCase, files `PascalCase.tsx`; utilities in camelCase.
 - Styling: CSS modules in `App.css` and base styles in `index.css`.
-- Linting: CRA ESLint preset (`react-app`, `react-app/jest`). Fix editor/CI warnings before opening a PR.
+- Type errors fail the build (`tsc --noEmit`).
 
 ## Testing Guidelines
-- Frameworks: Jest + React Testing Library + `@testing-library/jest-dom`.
+- Frameworks: Vitest (jsdom) + React Testing Library + `@testing-library/jest-dom`. Tests may use `jest.*`; it is Vitest's `vi`.
 - Location: Place tests next to code (`ComponentName.test.tsx`).
 - Style: Prefer user-facing queries (`screen.getByText`, roles) over implementation details.
 - Commands: `npm test` (watch) or press `a` to run all. Update/remove template tests that no longer reflect the UI.

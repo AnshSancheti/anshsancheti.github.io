@@ -174,10 +174,34 @@ const doorStructuredData = {
   },
 };
 
+// Wraps a page's HTML so that every replacement must match, or the build fails.
+// The template is whatever HTML the bundler emits; if its formatting changes, a silent
+// no-op replacement would publish the wrong metadata.
+class CheckedHtml {
+  constructor(html, page) {
+    this.html = html;
+    this.page = page;
+  }
+
+  replace(pattern, replacement) {
+    const matches = typeof pattern === 'string'
+      ? this.html.includes(pattern)
+      : new RegExp(pattern.source, pattern.flags.replace('g', '')).test(this.html);
+    if (!matches) {
+      throw new Error(`${this.page}: expected replacement did not match in build/index.html: ${pattern}`);
+    }
+    return new CheckedHtml(this.html.replace(pattern, replacement), this.page);
+  }
+}
+
 const template = fs.readFileSync(buildIndex, 'utf8');
 
 if (!template.includes('<div id="root"></div>')) {
   throw new Error('Could not find the empty React root in build/index.html.');
+}
+
+if (!/<script type="module"[^>]*\ssrc="\/assets\/[^"]+\.js"/.test(template)) {
+  throw new Error('Could not find the bundled app script in build/index.html.');
 }
 
 const structuredDataMarker = /<script id="portfolio-structured-data"[^>]*>.*?<\/script>/;
@@ -186,16 +210,16 @@ if (!structuredDataMarker.test(template)) {
   throw new Error('Could not find the structured-data marker in build/index.html.');
 }
 
-const injectPage = (content, data) => template
+const injectPage = (content, data, page) => new CheckedHtml(template, page)
   .replace('<div id="root"></div>', `<div id="root">${content}\n  </div>`)
   .replace(
     structuredDataMarker,
     `<script id="portfolio-structured-data" type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`,
   );
 
-const homeHtml = injectPage(staticPortfolio, structuredData);
+const homeHtml = injectPage(staticPortfolio, structuredData, 'index.html').html;
 const nowDescription = 'Ansh Sancheti is a senior software engineer building agentic data security at Teleskope.';
-const nowHtml = injectPage(staticNow, nowStructuredData)
+const nowHtml = injectPage(staticNow, nowStructuredData, 'now/index.html')
   .replace('<title>Ansh Sancheti — Projects</title>', '<title>Now — Ansh Sancheti</title>')
   .replace(
     'content="Projects and experiments by Ansh Sancheti, a software engineer in New York: AI agents, large-scale data maps, games, archives, and tools."',
@@ -214,7 +238,7 @@ const nowHtml = injectPage(staticNow, nowStructuredData)
     `content="${nowDescription}"`,
   );
 
-const doorHtml = template
+const doorHtml = new CheckedHtml(template, 'door/index.html')
   .replace(
     structuredDataMarker,
     `<script id="portfolio-structured-data" type="application/ld+json">${JSON.stringify(doorStructuredData).replaceAll('<', '\\u003c')}</script>`,
@@ -238,8 +262,8 @@ const doorHtml = template
 
 fs.writeFileSync(buildIndex, homeHtml);
 fs.mkdirSync(buildNowDirectory, { recursive: true });
-fs.writeFileSync(path.join(buildNowDirectory, 'index.html'), nowHtml);
+fs.writeFileSync(path.join(buildNowDirectory, 'index.html'), nowHtml.html);
 fs.mkdirSync(buildDoorDirectory, { recursive: true });
-fs.writeFileSync(path.join(buildDoorDirectory, 'index.html'), doorHtml);
+fs.writeFileSync(path.join(buildDoorDirectory, 'index.html'), doorHtml.html);
 fs.mkdirSync(buildObjectsDirectory, { recursive: true });
-fs.writeFileSync(path.join(buildObjectsDirectory, 'index.html'), doorHtml);
+fs.writeFileSync(path.join(buildObjectsDirectory, 'index.html'), doorHtml.html);

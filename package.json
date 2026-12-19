@@ -4,51 +4,31 @@
   "private": true,
   "homepage": "https://unch.land",
   "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-grab": "^0.1.48",
+    "web-vitals": "^2.1.4"
+  },
+  "devDependencies": {
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.8.0",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^13.5.0",
-    "@types/jest": "^27.5.2",
-    "@types/node": "^16.18.126",
+    "@types/node": "^24.10.0",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1",
-    "react-grab": "^0.1.48",
-    "react-scripts": "5.0.1",
-    "tailwindcss": "^4.1.12",
-    "typescript": "^4.9.5",
-    "web-vitals": "^2.1.4"
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   },
   "scripts": {
-    "start": "react-scripts start",
+    "start": "vite",
     "generate:favicon": "node scripts/generate-favicon.js",
-    "build": "react-scripts build",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
     "postbuild": "node scripts/inject-static-portfolio.js",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
-  },
-  "overrides": {
-    "@svgr/webpack": "^6.5.1",
-    "@svgr/plugin-svgo": "^6.5.1",
-    "svgo": "^2.8.0"
+    "test": "vitest",
+    "preview": "vite preview"
   }
 }
