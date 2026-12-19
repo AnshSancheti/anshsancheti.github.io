@@ -3,7 +3,7 @@ const path = require('path');
 const projects = require('../src/portfolio/projects.json');
 const now = require('../src/portfolio/now.json');
 
-const siteUrl = 'https://anshsancheti.github.io/';
+const siteUrl = 'https://unch.land/';
 const buildIndex = path.join(__dirname, '..', 'build', 'index.html');
 const buildNowDirectory = path.join(__dirname, '..', 'build', 'now');
 const buildDoorDirectory = path.join(__dirname, '..', 'build', 'door');
@@ -164,10 +164,34 @@ const doorStructuredData = {
   },
 };
 
+// Wraps a page's HTML so that every replacement must match, or the build fails.
+// The template is whatever HTML the bundler emits; if its formatting changes, a silent
+// no-op replacement would publish the wrong metadata.
+class CheckedHtml {
+  constructor(html, page) {
+    this.html = html;
+    this.page = page;
+  }
+
+  replace(pattern, replacement) {
+    const matches = typeof pattern === 'string'
+      ? this.html.includes(pattern)
+      : new RegExp(pattern.source, pattern.flags.replace('g', '')).test(this.html);
+    if (!matches) {
+      throw new Error(`${this.page}: expected replacement did not match in build/index.html: ${pattern}`);
+    }
+    return new CheckedHtml(this.html.replace(pattern, replacement), this.page);
+  }
+}
+
 const template = fs.readFileSync(buildIndex, 'utf8');
 
 if (!template.includes('<div id="root"></div>')) {
   throw new Error('Could not find the empty React root in build/index.html.');
+}
+
+if (!/<script type="module"[^>]*\ssrc="\/assets\/[^"]+\.js"/.test(template)) {
+  throw new Error('Could not find the bundled app script in build/index.html.');
 }
 
 const structuredDataMarker = /<script id="portfolio-structured-data"[^>]*>.*?<\/script>/;
@@ -176,35 +200,35 @@ if (!structuredDataMarker.test(template)) {
   throw new Error('Could not find the structured-data marker in build/index.html.');
 }
 
-const injectPage = (content, data) => template
+const injectPage = (content, data, page) => new CheckedHtml(template, page)
   .replace('<div id="root"></div>', `<div id="root">${content}\n  </div>`)
   .replace(
     structuredDataMarker,
     `<script id="portfolio-structured-data" type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`,
   );
 
-const homeHtml = injectPage(staticPortfolio, structuredData);
+const homeHtml = injectPage(staticPortfolio, structuredData, 'index.html').html;
 const nowDescription = 'Ansh Sancheti is a senior software engineer building agentic data security at Teleskope.';
-const nowHtml = injectPage(staticNow, nowStructuredData)
+const nowHtml = injectPage(staticNow, nowStructuredData, 'now/index.html')
   .replace('<title>Ansh Sancheti — Projects</title>', '<title>Now — Ansh Sancheti</title>')
   .replace(
     'content="Projects and experiments by Ansh Sancheti, a software engineer in New York: AI agents, large-scale data maps, games, archives, and tools."',
     `content="${nowDescription}"`,
   )
-  .replace('href="https://anshsancheti.github.io/"', 'href="https://anshsancheti.github.io/now/"')
+  .replace('href="https://unch.land/"', 'href="https://unch.land/now/"')
   .replace('content="Ansh Sancheti — Projects"', 'content="Now — Ansh Sancheti"')
   .replace(
     'content="AI agents, large-scale data maps, games, archives, and other experiments by Ansh Sancheti."',
     `content="${nowDescription}"`,
   )
-  .replace('content="https://anshsancheti.github.io/"', 'content="https://anshsancheti.github.io/now/"')
+  .replace('content="https://unch.land/"', 'content="https://unch.land/now/"')
   .replace('content="Ansh Sancheti — Projects"', 'content="Now — Ansh Sancheti"')
   .replace(
     'content="AI agents, large-scale data maps, games, archives, and other experiments by Ansh Sancheti."',
     `content="${nowDescription}"`,
   );
 
-const doorHtml = template
+const doorHtml = new CheckedHtml(template, 'door/index.html')
   .replace(
     structuredDataMarker,
     `<script id="portfolio-structured-data" type="application/ld+json">${JSON.stringify(doorStructuredData).replaceAll('<', '\\u003c')}</script>`,
@@ -212,10 +236,10 @@ const doorHtml = template
   .replace('<title>Ansh Sancheti — Projects</title>', '<title>Open Door Policy</title>')
   .replace('content="#f3efe4"', 'content="#0a0a0a"')
   .replace(/\s*<meta name="description" content="[^"]*"\s*\/>/, '')
-  .replace('href="https://anshsancheti.github.io/"', 'href="https://anshsancheti.github.io/door/"')
+  .replace('href="https://unch.land/"', 'href="https://unch.land/door/"')
   .replace('content="Ansh Sancheti — Projects"', 'content="Open Door Policy"')
   .replace(/\s*<meta property="og:description" content="[^"]*"\s*\/>/, '')
-  .replace('content="https://anshsancheti.github.io/"', 'content="https://anshsancheti.github.io/door/"')
+  .replace('content="https://unch.land/"', 'content="https://unch.land/door/"')
   .replace('content="Ansh Sancheti — Projects"', 'content="Open Door Policy"')
   .replace(/\s*<meta name="twitter:description" content="[^"]*"\s*\/>/, '')
   .replace(
@@ -228,8 +252,8 @@ const doorHtml = template
 
 fs.writeFileSync(buildIndex, homeHtml);
 fs.mkdirSync(buildNowDirectory, { recursive: true });
-fs.writeFileSync(path.join(buildNowDirectory, 'index.html'), nowHtml);
+fs.writeFileSync(path.join(buildNowDirectory, 'index.html'), nowHtml.html);
 fs.mkdirSync(buildDoorDirectory, { recursive: true });
-fs.writeFileSync(path.join(buildDoorDirectory, 'index.html'), doorHtml);
+fs.writeFileSync(path.join(buildDoorDirectory, 'index.html'), doorHtml.html);
 fs.mkdirSync(buildObjectsDirectory, { recursive: true });
-fs.writeFileSync(path.join(buildObjectsDirectory, 'index.html'), doorHtml);
+fs.writeFileSync(path.join(buildObjectsDirectory, 'index.html'), doorHtml.html);

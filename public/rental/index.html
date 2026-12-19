@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rental property calculator</title>
+<script>if(!location.pathname.endsWith('/'))location.replace(location.pathname+'/'+location.search+location.hash)</script>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1c1b19;--muted:#6b675f;--line:#e2dfd8;--accent:#0f6b5c;--accent-soft:#e3f1ee;--neg:#b3261e;--pos:#18794e;--pos-soft:#e2f3ea;--field:#fbfaf8;--radius:10px}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--ink:#ecebe7;--muted:#a09c93;--line:#34332f;--accent:#5cc4b1;--accent-soft:#1d302c;--neg:#f08a80;--pos:#6fd09c;--pos-soft:#1c3327;--field:#191918}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+.top{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:20px;margin:0}
+h2{font-size:14.5px;margin:0 0 8px}
+h3{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 2px}
+h3:first-child{margin-top:0}
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.small{font-size:12.5px;color:var(--muted)}
+.neg{color:var(--neg)}.pos{color:var(--pos)}
+button,.btn{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){button.primary{color:#10201d}}
+button.link{border:0;background:none;color:var(--accent);padding:0;font-size:12.5px}
+.bm{border-style:dashed;cursor:grab}
+
+/* Listing import */
+.import{display:flex;gap:10px;align-items:center}
+.import .small{max-width:75ch}
+@media (max-width:520px){.import{flex-wrap:wrap}}
+.listing{margin:12px 2px 0}
+.listing b{font-size:16px;font-weight:600}
+.listing .facts{color:var(--muted)}
+
+/* Headline figures */
+.stick{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 0;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0}
+.kpi{padding:11px 14px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:23px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.2}
+.kpi .s{font-size:11.5px;color:var(--muted);line-height:1.3}
+.read{margin:10px 2px 14px;max-width:95ch}
+@media (max-width:860px){.stick{position:static}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi:nth-child(4){border-left:0}.kpi:nth-child(n+4){border-top:1px solid var(--line)}}
+@media (max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{border-left:0;border-top:1px solid var(--line)}.kpi:nth-child(even){border-left:1px solid var(--line)}.kpi:nth-child(-n+2){border-top:0}.kpi .v{font-size:20px}}
+
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Inputs */
+.inhead{display:flex;justify-content:space-between;align-items:baseline}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:2px 8px;align-items:center;padding:4px 0}
+.f .lab{display:flex;gap:6px;align-items:baseline;min-width:0}
+.f label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q{border:1px solid var(--line);border-radius:50%;width:16px;height:16px;padding:0;font-size:10.5px;line-height:14px;color:var(--muted);background:none;flex:none}
+.q[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+.note{display:none;grid-column:1/-1;font-size:12.5px;color:var(--muted);padding:2px 0 6px}
+.note.open,.notes-on .note{display:block}
+.inp{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;background:var(--field);overflow:hidden}
+.inp input{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;min-width:0}
+.inp input:focus{outline:none}
+.inp:focus-within,.inp.changed{border-color:var(--accent)}
+.inp span{padding:0 7px 0 0;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.acts{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+
+/* Results */
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.span{grid-column:1/-1}
+@media (max-width:700px){.res{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13.5px}
+th,td{padding:4px 0 4px 10px;text-align:right;border-top:1px solid var(--line)}
+th{font-weight:500;color:var(--muted);border-top:0;font-size:12px}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+tr.sub td{border-top:0;padding-top:2px;padding-bottom:2px;color:var(--muted)}
+tr.sub td:first-child{padding-left:12px}
+tr.tot td{font-weight:650;border-top:1px solid var(--muted)}
+tr.gap td{border-top:0;padding-top:12px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kv td:last-child{font-weight:600;white-space:nowrap}
+.be{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.be>div{padding:0 14px;border-left:1px solid var(--line)}
+.be>div:first-child{padding-left:0;border-left:0}
+.be .k{font-size:12px;color:var(--muted)}
+.be .v{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}
+.be .s{font-size:11.5px;color:var(--muted)}
+@media (max-width:520px){.be{grid-template-columns:1fr 1fr;gap:10px 0}.be>div:nth-child(3){padding-left:0;border-left:0}}
+.sens td,.sens th{white-space:nowrap;padding:5px 8px;text-align:right;border:0;border-top:1px solid var(--line)}
+.sens td:first-child,.sens th:first-child{text-align:left;padding-left:0;white-space:nowrap}
+.sens td.on{background:var(--pos-soft)}
+.sens td.cur{outline:1.5px solid var(--ink);outline-offset:-1.5px;font-weight:650}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+@media (max-width:700px){.two{grid-template-columns:minmax(0,1fr);gap:12px 0}}
+details.more summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:8px}
+.scroll{overflow-x:auto}
+.foot{margin:16px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Rental property calculator</h1>
+    <span class="small" id="copied"></span>
+  </div>
+
+  <div class="import">
+    <a class="btn bm" id="bm" href="#" title="Drag me to your bookmarks bar">Send to calculator</a>
+    <span class="small">Drag this button to your bookmarks bar. Click it on any Redfin or Zillow listing, and the listing opens here with its price, rent estimate and HOA filled in.</span>
+  </div>
+  <div class="listing" id="listing" style="display:none"></div>
+
+  <div class="stick"><div class="card kpis" id="kpis"></div></div>
+  <p class="read" id="read"></p>
+
+  <div class="grid">
+    <div class="card" id="inputs">
+      <div class="inhead"><h2>Assumptions</h2><button class="link" id="notes">Show where the defaults come from</button></div>
+      <h3>Purchase</h3><div id="g-buy"></div>
+      <h3>Income</h3><div id="g-rent"></div>
+      <h3>Operating costs</h3><div id="g-costs"></div>
+      <h3>Hold and sale</h3><div id="g-hold"></div>
+      <div class="acts">
+        <button class="link" id="copy">Copy a link to these numbers</button>
+        <button class="link" id="resetAll">Reset everything</button>
+      </div>
+    </div>
+
+    <div class="res">
+      <div class="card span">
+        <h2>What it takes for the rent to cover the house</h2>
+        <div class="be" id="be"></div>
+        <p class="small" id="beNote" style="margin:10px 0 0"></p>
+      </div>
+      <div class="card">
+        <h2>Income statement, year one</h2>
+        <table id="stmt"></table>
+        <p class="small" id="stmtNote" style="margin:8px 0 0"></p>
+      </div>
+      <div class="card">
+        <h2 id="holdTitle"></h2>
+        <table class="kv" id="holdTable"></table>
+        <details class="more"><summary>Year by year</summary><div class="scroll"><table id="years"></table></div></details>
+      </div>
+      <div class="card span">
+        <h2>Cash flow a month, by price and loan rate</h2>
+        <div class="scroll"><table class="sens" id="sens"></table></div>
+        <p class="small" id="sensNote" style="margin:8px 0 0"></p>
+      </div>
+      <div class="card span" id="zipCard" style="display:none">
+        <h2 id="zipTitle"></h2>
+        <div class="two"><table id="zipVs"></table><table class="kv" id="zipTable"></table></div>
+        <p class="small" id="zipNote" style="margin:8px 0 0"></p>
+      </div>
+    </div>
+  </div>
+  <p class="small foot">Before income tax. Depreciation and the limits on deducting rental losses are not modelled.</p>
+</div>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

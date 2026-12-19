@@ -2,8 +2,8 @@
 
 > A curated, searchable index of 1,044 websites featured in VSauce's DONGs series, including many destinations altered or lost to time.
 
-Canonical URL: https://anshsancheti.github.io/dongs/gallery.html
-Creator: [Ansh Sancheti](https://anshsancheti.github.io/)
+Canonical URL: https://unch.land/dongs/gallery.html
+Creator: [Ansh Sancheti](https://unch.land/)
 Status: Public web archive and gallery
 
 ## What it is
@@ -24,6 +24,6 @@ This is an independent index created by Ansh Sancheti, not an official VSauce pr
 
 ## Important links
 
-- [Browse DONGs Gallery](https://anshsancheti.github.io/dongs/gallery.html)
+- [Browse DONGs Gallery](https://unch.land/dongs/gallery.html)
 - [Watch the DONGs playlist](https://www.youtube.com/watch?v=aNgE_hf41NY&list=PLEC0A5E71DE1EDFCE&index=1)
 - [Browse the original DONGs archive](https://dongs2.blogspot.com/)
