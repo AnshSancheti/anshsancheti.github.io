@@ -27,11 +27,9 @@ button.link{border:0;background:none;color:var(--accent);padding:0;font-size:12.
 .bm{border-style:dashed;cursor:grab}
 
 /* Listing import */
-.import{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.import textarea{flex:1 1 320px;height:36px;min-height:36px;resize:vertical;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit}
-.help{flex-basis:100%}
-.help summary{cursor:pointer;color:var(--muted);font-size:12.5px;display:inline-block}
-.help p{margin:6px 0 0;max-width:80ch}
+.import{display:flex;gap:10px;align-items:center}
+.import .small{max-width:75ch}
+@media (max-width:520px){.import{flex-wrap:wrap}}
 .listing{margin:12px 2px 0}
 .listing b{font-size:16px;font-weight:600}
 .listing .facts{color:var(--muted)}
@@ -106,13 +104,8 @@ details.more summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-
   </div>
 
   <div class="import">
-    <textarea id="paste" rows="1" placeholder="Paste a Redfin or Zillow link, or the listing page's text"></textarea>
-    <button class="primary" id="fill">Fill</button>
     <a class="btn bm" id="bm" href="#" title="Drag me to your bookmarks bar">Send to calculator</a>
-    <details class="help">
-      <summary>How importing works</summary>
-      <p class="small">Drag <b>Send to calculator</b> to your bookmarks bar and click it on any Redfin or Zillow listing: the listing opens here with its price, rent estimate and HOA filled in. Pasting the page's text (select all, copy, paste) does the same. A pasted link fills only the address and the ZIP's typical rent, because Redfin and Zillow refuse page requests from servers.</p>
-    </details>
+    <span class="small">Drag this button to your bookmarks bar. Click it on any Redfin or Zillow listing, and the listing opens here with its price, rent estimate and HOA filled in.</span>
   </div>
   <div class="listing" id="listing" style="display:none"></div>
 

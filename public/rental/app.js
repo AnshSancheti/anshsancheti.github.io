@@ -212,25 +212,12 @@
       var missing = [];
       if (!p.price) missing.push('the price');
       if (!p.rent && !zr) missing.push('the rent');
-      if (missing.length) filled += ' Enter ' + missing.join(' and ') + ' by hand' + (via === 'from the link' ? ', or use the bookmark on the listing page' : '') + '.';
+      if (missing.length) filled += ' Enter ' + missing.join(' and ') + ' by hand.';
       if (p.zip && !z) filled += ' Zillow has no house-value figure for ZIP ' + p.zip + '.';
       if (p.notes && p.notes.length) filled += ' ' + p.notes.join(' ');
       listing = { zip: p.zip || null, address: p.address || null, beds: p.beds || null, baths: p.baths || null, sqft: p.sqft || null, yearBuilt: p.yearBuilt || null, filled: filled.trim() };
       setInputs(); render();
     });
-  }
-
-  function say(text) { listing = { filled: '' }; $('listing').style.display = ''; $('listing').innerHTML = '<div class="small">' + esc(text) + '</div>'; }
-
-  function fillFromBox() {
-    var raw = $('paste').value.trim();
-    if (!raw) return;
-    if (/^https?:\/\/\S+$/i.test(raw)) {
-      var u = C.parseListingUrl(raw);
-      if (!u || !u.zip) { say('That link is not a Redfin or Zillow listing page with an address in it.'); return; }
-      applyListing(C.parseListing({ url: raw }), 'from the link');
-    } else applyListing(C.parseListing({ text: raw }), 'from the pasted page');
-    $('paste').value = '';
   }
 
   function fromHash() {
@@ -257,7 +244,6 @@
     var on = $('inputs').classList.toggle('notes-on');
     $('notes').textContent = on ? 'Hide the notes' : 'Show where the defaults come from';
   });
-  $('fill').addEventListener('click', fillFromBox);
   $('resetAll').addEventListener('click', function () { for (var k in DEF) v[k] = DEF[k]; listing = null; setInputs(); render(); });
   $('copy').addEventListener('click', function () {
     var d = {}; for (var k in DEF) if (v[k] !== DEF[k]) d[k] = v[k];
