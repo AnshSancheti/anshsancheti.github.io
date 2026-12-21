@@ -13,7 +13,7 @@ test('renders the portfolio homepage', () => {
   expect(
     screen.getByRole('heading', { name: 'Selected work' })
   ).toBeInTheDocument();
-  expect(screen.getByText('11 projects')).toBeInTheDocument();
+  expect(screen.getByText('10 projects')).toBeInTheDocument();
   expect(screen.queryByText('Artificial Taste')).not.toBeInTheDocument();
   expect(
     within(screen.getByRole('navigation')).queryByRole('link', { name: 'Email' })
@@ -21,13 +21,13 @@ test('renders the portfolio homepage', () => {
   expect(
     screen.queryByText('Some projects take a few seconds to wake up.')
   ).not.toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: /.+/ })).toHaveLength(11);
+  expect(screen.getAllByRole('button', { name: /.+/ })).toHaveLength(10);
 
-  fireEvent.click(screen.getByRole('button', { name: /Rendezvous/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Crosswars/ }));
   act(() => jest.advanceTimersByTime(720));
-  expect(screen.getByText('Two agents navigate New York through Street View, communicating only in drawings.')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /View project.*Rendezvous/ }))
-    .toHaveAttribute('href', 'https://claude-explores-earth.fly.dev/');
+  expect(screen.getByText('Real-time PvP crosswords (NYT Mini edition).')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /View project.*Crosswars/ }))
+    .toHaveAttribute('href', 'https://crosswars.fly.dev/');
 
   fireEvent.click(screen.getByRole('button', { name: /Endless Autumn/ }));
   act(() => jest.advanceTimersByTime(1220));
@@ -83,7 +83,7 @@ test('returns the current physical file before settling the next selection', () 
   const incoming = container.querySelector('[data-record-project="new-new-york"]');
   expect(outgoing).toHaveClass('is-returning');
   expect(incoming).toHaveClass('is-pending');
-  expect(container.querySelectorAll('.drawer-file-layer')).toHaveLength(11);
+  expect(container.querySelectorAll('.drawer-file-layer')).toHaveLength(10);
 
   act(() => jest.advanceTimersByTime(500));
   expect(outgoing).not.toHaveClass('is-returning');
@@ -101,14 +101,14 @@ test('settles project retrieval immediately when reduced motion is requested', (
   const { container } = render(<App />);
   const drawer = screen.getByTestId('project-drawer');
 
-  fireEvent.click(screen.getByRole('button', { name: 'Rendezvous' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Crosswars' }));
   expect(drawer).toHaveAttribute('data-phase', 'open');
-  expect(container.querySelector('[data-record-project="rendezvous"]'))
+  expect(container.querySelector('[data-record-project="crosswars"]'))
     .toHaveClass('is-active', 'is-tucked');
 
   fireEvent.click(screen.getByRole('button', { name: 'Endless Autumn' }));
   expect(drawer).toHaveAttribute('data-phase', 'open');
-  expect(container.querySelector('[data-record-project="rendezvous"]'))
+  expect(container.querySelector('[data-record-project="crosswars"]'))
     .not.toHaveClass('is-active', 'is-tucked');
   expect(container.querySelector('[data-record-project="endless-autumn"]'))
     .toHaveClass('is-active', 'is-tucked');

@@ -50,13 +50,6 @@
     "href": "https://crosswars.fly.dev/"
   },
   {
-    "title": "Rendezvous",
-    "year": "2026",
-    "tags": "agents, experiment",
-    "description": "Two agents navigate New York through Street View, communicating only in drawings.",
-    "href": "https://claude-explores-earth.fly.dev/"
-  },
-  {
     "title": "Open Door Policy",
     "year": "2026",
     "tags": "object, interaction",
