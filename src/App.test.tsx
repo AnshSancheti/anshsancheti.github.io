@@ -13,8 +13,9 @@ test('renders the portfolio homepage', () => {
     screen.getByRole('heading', { name: 'Selected work' })
   ).toBeInTheDocument();
   expect(
-    screen.getByRole('link', { name: 'Rendezvous' })
-  ).toHaveAttribute('href', 'https://claude-explores-earth.fly.dev/');
+    screen.getByRole('link', { name: 'Open Door Policy' })
+  ).toHaveAttribute('href', '/door/');
+  expect(screen.queryByRole('link', { name: 'Rendezvous' })).not.toBeInTheDocument();
   expect(screen.queryByText('Artificial Taste')).not.toBeInTheDocument();
   expect(
     within(screen.getByRole('navigation')).queryByRole('link', { name: 'Email' })
